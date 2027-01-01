@@ -201,7 +201,7 @@ function build(run) {
       if (data.program) resolve(data.program);
       else reject(new Error(data.limit ? ui.tooLarge : data.error));
     };
-    worker.postMessage({source: source.value, graphics: current !== "affine", run,
+    worker.postMessage({source: source.value, name: current, graphics: current !== "affine", run,
                         target: run ? "webgpu" : target.value});
   });
 }
