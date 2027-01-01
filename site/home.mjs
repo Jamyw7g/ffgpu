@@ -2,6 +2,8 @@ import {archive} from "./archive.mjs";
 
 const $ = selector => document.querySelector(selector);
 const {ui, examples, inputs} = JSON.parse($("#data").textContent);
+const compilerURL = new URL("compiler.mjs", import.meta.url);
+compilerURL.search = new URL(import.meta.url).search;
 const source = $("#source"), highlight = $("#highlight"), numbers = $("#numbers");
 const file = $("#file"), output = $("#output"), status = $("#status");
 const run = $("#run"), compile = $("#compile"), target = $("#target");
@@ -188,7 +190,7 @@ $("#download").onclick = () => {
 
 function build(run) {
   return new Promise((resolve, reject) => {
-    worker ??= new Worker(new URL("compiler.mjs", import.meta.url), {type: "module"});
+    worker ??= new Worker(compilerURL, {type: "module"});
     function fail(message) {
       worker.terminate();
       worker = null;

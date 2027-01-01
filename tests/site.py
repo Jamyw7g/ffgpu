@@ -55,6 +55,8 @@ def main():
         if "url" in entry:
             assert (SITE / entry["url"]).stat().st_size == entry["size"]
     pages = [Page(SITE / name) for name in ("index.html", "en.html")]
+    revisions = [url.query for page in pages for url in page.urls if url.path in ("style.css", "home.mjs")]
+    assert len(revisions) == 4 and len(set(revisions)) == 1 and revisions[0].startswith("v=")
     for page in pages:
         for url in page.urls:
             if url.path:

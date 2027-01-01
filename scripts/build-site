@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the bilingual project website and audit its complete publication directory."""
 import argparse
+from hashlib import sha256
 from html import escape
 import json
 import os
@@ -10,7 +11,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -31,6 +32,11 @@ def messages(lang):
 
 def render(site):
     version = re.search(r'^version = "([^"]+)"', read(ROOT / "Cargo.toml"), re.M)[1]
+    digest = sha256()
+    for asset in sorted(site.rglob("*")):
+        if asset.suffix in {".mjs", ".wasm", ".css"}:
+            digest.update(asset.read_bytes())
+    revision = digest.hexdigest()[:12]
     examples = {key: "\n".join(line for line in read(ROOT / f"examples/{source}.ff").splitlines()
                                if not line.startswith("#")).strip() for key, source in SAMPLES.items()}
     inputs = json.loads(read(ROOT / "examples/affine.json"))["x"]
@@ -39,7 +45,8 @@ def render(site):
         raise ValueError("The homepage translations are out of sync")
     for lang, words in translations.items():
         data = {"ui": {key: words[key] for key in MESSAGES}, "examples": examples, "inputs": inputs}
-        params = dict(words, version=version, base=BASE, repoUrl=REPO, lang=lang, initial=examples["affine"],
+        params = dict(words, version=version, revision=revision, base=BASE, repoUrl=REPO, lang=lang,
+                      initial=examples["affine"],
                       locale="en" if lang == "en" else "zh-Hans", other="zh-Hans" if lang == "en" else "en",
                       page="en.html" if lang == "en" else "", switch="./" if lang == "en" else "en.html")
         fields = {key: escape(value) for key, value in params.items()}
@@ -55,8 +62,12 @@ def notices(dest):
         "cargo", "metadata", "--locked", "--format-version=1",
         "--filter-platform", "wasm32-unknown-unknown", "--no-default-features"]))["packages"]
     with ZipFile(dest, "w", compression=ZIP_DEFLATED) as z:
+        def write(target, content):
+            # Fixed ZIP timestamps keep build times and local time zones out of the site.
+            z.writestr(ZipInfo("THIRD-PARTY/" + target), content, compress_type=ZIP_DEFLATED)
+
         def include(file, target):
-            z.writestr("THIRD-PARTY/" + target, file.read_bytes())
+            write(target, file.read_bytes())
 
         include(rust / "COPYRIGHT-library.html", "rust/COPYRIGHT-library.html")
         for path in sorted((rust / "licenses").iterdir()):
@@ -77,7 +88,7 @@ def notices(dest):
                 copies = [rust / "licenses/Apache-2.0.txt"]
             for path in copies:
                 include(path, label + "/" + path.name)
-        z.writestr("THIRD-PARTY/dependencies.txt", "\n".join(index) + "\n")
+        write("dependencies.txt", "\n".join(index) + "\n")
 
 
 def main():
