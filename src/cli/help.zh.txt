@@ -1,0 +1,61 @@
+Run a portable GPU program or compile it for a native host	运行跨平台 GPU 程序，或为原生应用生成代码
+Compile and validate portable GPU programs without a GPU runtime	无需 GPU 运行时即可编译并验证跨平台 GPU 程序
+Try ffgpu run examples/ball.ff -o ball.png or ffgpu compile examples/ball.ff -t metal -o shaders	示例  ffgpu run examples/ball.ff -o ball.png 或 ffgpu compile examples/ball.ff -t metal -o shaders
+Try ffgpu compile examples/ball.ff -t metal,opengl -o shaders	示例  ffgpu compile examples/ball.ff -t metal,opengl -o shaders
+Run a tensor, picture, scene or model on the selected device	在指定设备上执行张量计算、处理图片或渲染场景和模型
+Compile the same source offline into native shaders, resources and binding metadata	离线生成各平台的原生着色器、资源和绑定信息
+Evaluate an inline program with the same runtime as run	用 run 的运行时执行命令行中的表达式
+Validate the program and inspect shapes, fusion, candidates and memory usage	检查程序，查看形状、算子融合、候选方案和内存用量
+Render a PNG using optional PNG, JPEG or WebP inputs	渲染 PNG，可选用 PNG、JPEG 或 WebP 作为输入
+Render a 3D scene with meshes, materials, lighting and depth	渲染包含网格、材质、光照和深度的三维场景
+Package scenes, OBJ, GLB or glTF models into an interactive WebGPU page	将场景或 OBJ、GLB、glTF 模型打包成可交互的 WebGPU 页面
+Retune and compare against the CPU using seeded test inputs by default	重新调优并对照 CPU 校验，默认用固定种子生成测试数据
+Show the selected GPU and timer	显示所选 GPU 和计时方式
+Print this message or the help of the given subcommand(s)	显示本页或指定子命令的帮助
+Print help	显示帮助
+Print version	显示版本
+Language for help and summaries	帮助和摘要的语言
+Output package directory	输出目录
+Include alternative implementations for on-device tuning	包含用于设备端调优的候选实现
+Optional JSON inputs or @file for inferring tensor shapes	可选的 JSON 输入或 @文件路径，用于推断张量形状
+Print the validation report as JSON	以 JSON 输出校验报告
+Standalone HTML file with models, textures, shaders and CPU reference images	包含模型、纹理、着色器和 CPU 参考图的独立 HTML 文件
+Preview resolution (default 1920x1152)	预览分辨率，默认 1920x1152
+Samples per pixel for both the WebGPU scene and the offline preview	WebGPU 场景和离线预览的每像素采样数
+Initial animation time in seconds	动画起始时间，单位为秒
+Export the selected schedule to a directory	将选中的调度方案导出至指定目录
+Skip CPU verification but still compare candidates	跳过 CPU 校验，仍比较候选方案
+Print the complete timing report as JSON	以 JSON 输出完整计时报告
+Select the GPU backend	选择 GPU 后端
+JSON object or @filename, e.g. '{"x":[1,2,3]}'	JSON 对象或 @文件路径，例如 '{"x":[1,2,3]}'
+Use reproducible input values in [-1, 1)	生成可复现的输入数据，取值范围为 [-1, 1)
+auto falls back to the CPU when no GPU is available	auto 在无可用 GPU 时回退到 CPU
+auto checks the cache and tunes large jobs on first use. bench defaults to refresh	auto 优先查缓存，首次执行大型任务时自动调优。bench 默认使用 refresh
+Verify each stage against the CPU	逐阶段对照 CPU 校验
+Print all results (default limit 16 values)	输出所有结果，默认最多显示 16 个值
+Number of timed samples	计时采样次数
+Tuning cache directory	调优缓存目录
+Disable tuning cache reads and writes	禁用调优缓存的读写
+Override automatic program detection for an ambiguous expression	表达式有歧义时手动指定程序类型
+Treat the source as a pixel program (alias for --kind render)	按像素程序处理，等同于 --kind render
+Treat the source as a scene (alias for --kind scene)	按三维场景处理，等同于 --kind scene
+Output dimensions, up to 16384 per axis	输出尺寸，宽和高各不超过 16384
+Samples per pixel. Scenes default to auto, pictures to 1	每像素采样数，场景默认 auto，图片默认 1
+Scene animation time in seconds	场景动画时间，单位为秒
+Comma-separated targets (default all): opengl,vulkan,d3d,metal,webgpu	用逗号分隔目标平台，默认 all，可选 opengl,vulkan,d3d,metal,webgpu
+Run this DXC executable to also produce D3D12 DXIL	运行指定的 DXC 可执行文件，同时生成 D3D12 DXIL
+Emit C++17 native API bindings under ff_NAME for each non-WebGPU target	为 WebGPU 以外的每个目标在 ff_NAME 下生成 C++17 原生接口
+Image inputs in image, image2 order	按 image、image2 的顺序指定输入图片
+Destination PNG (default render.png or scene.png)	输出 PNG，默认 render.png 或 scene.png
+Write a visible depth PNG	保存可视化的深度图 PNG
+Write little-endian f32 depth values	以小端格式保存 f32 原始深度数据
+Time 3 to 101 GPU executions after warmup, excluding transfers and file I/O	预热后测量 3 至 101 次 GPU 执行，排除数据传输和文件读写
+Include the device, tuning report and timings as JSON	以 JSON 输出设备、调优报告和耗时
+Usage:	用法
+Commands:	命令
+Arguments:	参数
+Options:	选项
+[default:	[默认值
+[possible values:	[可选值
+[alias:	[别名
+[aliases:	[别名

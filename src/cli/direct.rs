@@ -28,7 +28,13 @@ pub(crate) struct Direct {
 }
 
 impl Direct {
-    pub fn execute(self, file: Option<PathBuf>, expr: Option<String>) -> Result<()> {
+    pub fn execute(
+        self,
+        file: Option<PathBuf>,
+        expr: Option<String>,
+        lang: Language,
+    ) -> Result<()> {
+        let t = |key| lang.text(key);
         let args = self.args;
         ensure!(
             self.input.len() <= 2,
@@ -141,7 +147,7 @@ impl Direct {
                 eprintln!("    {}  {:.3} µs", trial.name, trial.timing.median_us);
             }
             for reason in &r.rejected {
-                eprintln!("    Rejected {reason}");
+                eprintln!("    {} {reason}", t("Rejected"));
             }
         }
         let start = Instant::now();
@@ -150,19 +156,33 @@ impl Direct {
         let benchmark = self.bench.map(|n| job.benchmark(n)).transpose()?;
         if let Some(timing) = &benchmark {
             eprintln!(
-                "Median {:.3} µs · {} samples · {}",
+                "{} {:.3} µs · {} {} · {}",
+                t("Median"),
                 timing.median_us,
                 timing.samples,
+                t("samples"),
                 rt.timer()
             );
         }
         if let Some(delta) = job.picture_verification() {
-            eprintln!("CPU check passed · max channel error {delta}/255");
+            eprintln!(
+                "{} · {} {delta}/255",
+                t("CPU check passed"),
+                t("max channel error")
+            );
         }
         if let Some(diff) = job.scene_verification() {
             eprintln!(
-                "CPU check passed · pixels {} · color mismatches {} · depth mismatches {} · mean channel error {:.4}/255",
-                diff.pixels, diff.color_mismatches, diff.depth_mismatches, diff.mean_channel_error
+                "{} · {} {} · {} {} · {} {} · {} {:.4}/255",
+                t("CPU check passed"),
+                t("pixels"),
+                diff.pixels,
+                t("color mismatches"),
+                diff.color_mismatches,
+                t("depth mismatches"),
+                diff.depth_mismatches,
+                t("mean channel error"),
+                diff.mean_channel_error
             );
         }
         let mut report = if self.json {
@@ -244,8 +264,10 @@ impl Direct {
             println!("{}", serde_json::to_string_pretty(&report)?);
         } else {
             println!(
-                "Wrote {}  {width}×{height} RGBA8 · {samples} spp",
-                path.display()
+                "{} {}  {width}×{height} RGBA8 · {samples} {}",
+                t("Wrote"),
+                path.display(),
+                t("spp")
             );
         }
         Ok(())
@@ -263,7 +285,7 @@ pub(crate) struct Graphics {
     run: Direct,
 }
 impl Graphics {
-    pub fn execute(mut self, kind: Kind) -> Result<()> {
+    pub fn execute(mut self, kind: Kind, lang: Language) -> Result<()> {
         let source = &mut self.run.source;
         ensure!(
             source.kind.is_none_or(|k| k == kind) && !source.render && !source.scene,
@@ -277,7 +299,7 @@ impl Graphics {
             );
             self.expr = Some("image".into());
         }
-        self.run.execute(self.file, self.expr)
+        self.run.execute(self.file, self.expr, lang)
     }
 }
 

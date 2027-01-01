@@ -1,4 +1,5 @@
 //! The two common workflows share source parsing, sizing and input validation.
+pub(crate) mod locale;
 use super::*;
 use std::path::Path;
 

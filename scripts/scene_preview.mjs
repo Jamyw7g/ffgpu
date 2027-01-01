@@ -44,6 +44,8 @@ for (const [id,title,summary] of [
 }
 const bundle=JSON.stringify({width,height,items,inkProgram}).replaceAll("<","\\u003c");
 const html=text("examples/scene.html")
+  .replace("/*VIEWER_LANGUAGE*/", () => text("examples/viewer.mjs"))
+  .replace('/*VIEWER_LABELS*/""', () => JSON.stringify(text("examples/viewer.zh.txt")).replaceAll("<","\\u003c"))
   .replace("/*SCENE_RUNTIME*/",()=>text("runtime/scene.mjs"))
   .replace("/*RENDER_RUNTIME*/",()=>text("runtime/render.mjs"))
   .replace("/*SCENE_DATA*/null",()=>bundle);

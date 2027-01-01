@@ -18,7 +18,7 @@ GROUPS = {
     "render": ["rendering", "scene"],
     "test": ["performance", "validation"],
 }
-LANGUAGES = ("zh", "en")
+LANGUAGES = ("en", "zh")
 
 
 def read(path):
@@ -32,7 +32,7 @@ def labels(language):
 
 def source_file(name, language):
     stem = {"home": "docs/README", "project": "README"}.get(name, "docs/" + name)
-    return stem + (".en.md" if language == "en" else ".md")
+    return stem + (".zh.md" if language == "zh" else ".md")
 
 
 def render(files):
@@ -128,6 +128,7 @@ def main():
     assets = {relative(f) for f in (ROOT / "examples").rglob("*")
               if f.is_file() and not f.is_symlink() and f.suffix in example_types
               and not any(part.startswith(".") for part in f.relative_to(ROOT).parts)}
+    assets.add("examples/viewer.zh.txt")
     pages = {paths[p]: chapter(html, p, paths, assets) for p, html in zip(paths, render(paths))}
     for name in names:
         levels = [[heading["level"] for heading in pages[f"{lang}/{name}"]["headings"]]
@@ -160,14 +161,17 @@ def main():
     output = ROOT / "out" / (stem + ".html")
     output.parent.mkdir(exist_ok=True)
     output.write_text(html, encoding="utf-8")
+    # Keep the old explicit English entry point for existing offline links.
     english = output.with_suffix(".en.html")
-    english.write_text(html.replace('<html lang="zh-Hans">', '<html lang="en">', 1), encoding="utf-8")
+    english.write_text(html, encoding="utf-8")
+    chinese = output.with_suffix(".zh.html")
+    chinese.write_text(html.replace('<html lang="en">', '<html lang="zh-Hans">', 1), encoding="utf-8")
     archive = output.with_suffix(".zip")
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as z:
         z.write(output, f"{stem}/index.html")
         for path in sorted(assets | set(paths)):
             z.write(ROOT / path, f"{stem}/{path}")
-    print(f"{len(pages)} chapters and {len(assets)} assets in {output}, {english} and {archive}")
+    print(f"{len(pages)} chapters and {len(assets)} assets in {output}, {english}, {chinese} and {archive}")
 
 
 if __name__ == "__main__":

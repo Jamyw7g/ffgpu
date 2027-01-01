@@ -1,19 +1,19 @@
-# 从一份 .ff 到五个后端
+# One .ff program, five backends
 
-**简体中文** · [English](backends.en.md) · [文档目录](README.md) · [语言手册](language.md) · [后端兼容性](compatibility.md)
+**English** · [简体中文](backends.zh.md) · [Contents](README.md) · [Language reference](language.md) · [Backend compatibility](compatibility.md)
 
-用 [Runtime](integration.md) 直接调用时，FFGPU 管理 GPU 设备、内存、管线和调度。已有原生工程时，`ffgpu compile` 会从同一份 `.ff` 生成着色器、绑定清单和所需资源。下面的示例只读取导出目录，运行时无需链接 FFGPU。两种接入方式都覆盖张量、图片与 3D 场景。
+When you use [Runtime](integration.md), FFGPU manages the GPU device, memory, pipelines and scheduling. For an existing native project, `ffgpu compile` generates shaders, a binding manifest and resources from the same `.ff` file. The examples below load only the export directory and run without linking FFGPU. Both approaches handle tensors, images and 3D scenes.
 
-- [直接生成原生调用代码](native-code.md) · [在应用中直接调用](integration.md)
-- [第一次运行](#第一次运行) · [三种做法怎么选](#三种做法怎么选) · [Metal 内核性能实测](#metal-内核性能实测)
+- [Generate native host code](native-code.md) · [Call the runtime from an app](integration.md)
+- [First run](#first-run) · [Choosing an approach](#choosing-an-approach) · [Metal kernel measurements](#metal-kernel-measurements)
 - [Metal](#metal) · [OpenGL](#opengl) · [Vulkan](#vulkan) · [Direct3D 12](#direct3d-12) · [WebGPU](#webgpu)
-- [图片程序](#图片程序) · [张量计算](#张量计算) · [接入实时应用](#接入实时应用) · [排错](#排错)
+- [Images](#image-programs) · [Compute](#tensor-computation) · [Real-time integration](#real-time-integration) · [Troubleshooting](#troubleshooting)
 
-## 第一次运行
+## First run
 
-命令均从项目或解压包根目录运行。下文的 `target/release/ffgpu` 是编译器，`target/ffgpu-native` 是独立的 macOS 示例程序。前者读 `.ff`，后者只读导出目录。独立程序不链接 FFGPU 或 wgpu。
+Run commands from the project or extracted package root. `target/release/ffgpu` reads `.ff` source. The standalone macOS host, `target/ffgpu-native`, reads an export directory. It links neither FFGPU nor wgpu.
 
-**macOS arm64 二进制包**已经包含这两个程序，可以直接运行下面四行。源码包先执行 `cargo build --release --locked` 和 `scripts/build-native`。Windows 用户请看 [Direct3D 12](#direct3d-12)。
+The **macOS arm64 binary bundle** includes both executables. Run these four lines directly. For source builds run `cargo build --release --locked` and `scripts/build-native` first. Windows users can jump to [Direct3D 12](#direct3d-12).
 
 ```sh
 target/release/ffgpu run examples/studio.ff --device metal --size 1280x768 --verify -o out/direct.png
@@ -22,86 +22,86 @@ target/ffgpu-native metal out/demo -o out/metal.png --depth-raw out/metal.f32
 target/ffgpu-native opengl out/demo -o out/opengl.png --depth-raw out/opengl.f32
 ```
 
-第一行直接生成图片，第二行只生成文件，后两行分别让两个 API 加载同一份模型、材质和着色器。`out/metal.f32` 的长度为 `1280 * 768 * 4 = 3932160` 字节。若想直接查看深度图，可以给第一行加上 `--depth-out out/depth.png`。
+The first command renders an image and the second exports files. The last two use separate APIs to load the same model, materials and shader package. `out/metal.f32` occupies `1280 * 768 * 4 = 3932160` bytes. Add `--depth-out out/depth.png` to the first command for a depth preview.
 
-![完整静物场景，陶瓷瓶、金属和自定义着色器](studio.png)
+![Still life with a ceramic vase, metal and custom shaders](studio.png)
 
-只想加载一个模型时，在 `examples` 下新建 `first.ff`，写入下面一行。模型路径相对于源文件解析。
+To load just one model, create `examples/first.ff` with this line. Model paths are relative to the source file.
 
 ```ff
 draw("models/vase.glb")
 ```
 
-把命令中的 `examples/studio.ff` 换成 `examples/first.ff` 即可。仓库中的 [vase.ff](../examples/vase.ff) 可直接用。也可以直接传入 `examples/models/vase.glb`、`.gltf` 或 `.obj` 文件。
+Replace `examples/studio.ff` with `examples/first.ff`. You can also use the included [vase.ff](../examples/vase.ff) or pass `examples/models/vase.glb`, a `.gltf` file or an `.obj` file directly.
 
-### 选择执行设备或导出目标
+### Selecting a device or an export target
 
-| 程序 | 直接执行 | 导出给自己的宿主 |
+| Program | Direct execution | Export for an existing host |
 |---|---|---|
-| 算子 | `ffgpu run examples/affine.ff --data @examples/affine.json` | `ffgpu compile examples/affine.ff -t metal -o out/op` |
-| 图片 | `ffgpu run examples/gradient.ff -o out/gradient.png` | `ffgpu compile examples/gradient.ff -t opengl -o out/picture` |
+| Compute | `ffgpu run examples/affine.ff --data @examples/affine.json` | `ffgpu compile examples/affine.ff -t metal -o out/op` |
+| Image | `ffgpu run examples/gradient.ff -o out/gradient.png` | `ffgpu compile examples/gradient.ff -t opengl -o out/picture` |
 | 3D | `ffgpu run examples/ball.ff -o out/ball.png` | `ffgpu compile examples/ball.ff -t all -o out/ball` |
 
-`--device` 选择当前进程实际使用的设备。需要硬件验证时指定后端并加 `--verify`，`auto` 允许设备初始化失败时回退 CPU。`-t` 或 `--target` 决定生成哪些文件。可以在 Mac 上导出 D3D12，也可以在 Windows 上导出 Metal。运行导出程序时才需要相应平台的驱动。WebGPU 由 JavaScript 创建设备，CLI 没有 `--device webgpu`。
+`--device` selects the current process's device. To verify a backend, request it explicitly and add `--verify`. With `auto`, device initialization failure can trigger a CPU fallback. `-t` or `--target` determines which files to generate. Export D3D12 on a Mac or Metal on Windows. Only execution requires the corresponding driver. JavaScript creates the WebGPU device, so the CLI has no `--device webgpu`.
 
-**修改导出的着色器后**，请运行对应的独立宿主。`ffgpu run examples/studio.ff` 会重新处理源程序，不读取你修改的 `out/demo`。再次执行 `compile` 会重写同名文件。建议不同构建使用独立目录，尤其要避免把新清单和旧 DXIL 索引混用。
+**After editing exported shaders**, run the corresponding standalone host. `ffgpu run examples/studio.ff` processes the source again and ignores edits to `out/demo`. Compiling to the same directory overwrites matching filenames. Use a separate directory per build to avoid mixing a new manifest with an old DXIL index.
 
-## 三种做法怎么选
+## Choosing an approach
 
-| 比较项 | 直接使用 FFGPU | FFGPU 编译，原生 API 加载 | 手写 Metal、GLSL、HLSL 或 WGSL |
+| Consideration | Direct FFGPU | FFGPU export with a native host | Handwritten Metal, GLSL, HLSL or WGSL |
 |---|---|---|---|
-| 谁管理设备与帧循环 | CLI 或 FFGPU 会话 | 你的应用 | 你的应用 |
-| 日常修改 | 改 `.ff`，直接运行 | 改 `.ff`，重新导出，更新受影响的管线 | 改平台着色器和对应绑定 |
-| 跨平台 | 同一套公式和场景，运行时选择设备 | 着色逻辑共享，各 API 仍需宿主 | 可用自己的跨编译工具，共用程度取决于工程 |
-| 自动优化 | 可融合张量运算、复用槽位、实测候选和缓存 | 默认静态方案，可导出候选或张量实测方案 | 由应用、驱动和着色器工具链决定 |
-| 数据传输 | CLI 会读回结果。Rust 图形接口可保留 GPU 纹理 | 可直接用现有纹理、缓冲区、帧图和命令队列 | 完全由应用安排 |
-| 限制 | 受语言支持的类型、算子、材质和渲染状态约束 | 遵守清单的布局、绑定、坐标与同步约定 | 自行处理边界、数值、同步、资源寿命和兼容性 |
-| 调试 | 可对照 CPU、查看调优报告 | 既能检查清单，又能捕获真实引擎帧 | 最容易对应到手写的底层代码 |
-| 适合 | 学习、原型、批量出图、跨平台工具 | 已有游戏引擎、视频处理图或渲染器 | 已确认的热点、平台专有能力、特殊管线 |
+| Device and frame loop | CLI or FFGPU session | Your application | Your application |
+| Editing | Edit `.ff` and run | Edit `.ff`, export again and update affected pipelines | Edit platform shaders and bindings |
+| Portability | Same formulas and scenes, runtime device selection | Shared shader logic with a host per API | Depends on the project and cross-compilation tools |
+| Optimization | Tensor fusion, slot reuse, benchmarks and caching | Static plan by default, optional variants or a measured compute plan | Application, driver and shader toolchain |
+| Transfers | CLI reads back results. Rust graphics APIs can retain GPU textures. | Reuse textures, buffers, frame graphs and queues | Full application control |
+| Constraints | Supported types, operators, materials and render states | Manifest layouts, binding, coordinate and synchronization rules | Handle bounds, numerics, synchronization, lifetime and compatibility |
+| Debugging | CPU comparisons and tuning reports | Inspect the manifest and capture engine frames | Direct mapping to your own low-level code |
+| Best fit | Learning, prototypes, batch rendering, cross-platform tools | Existing engines, video pipelines or renderers | Profiled hotspots, platform-specific features, custom pipelines |
 
-**推荐起点**是用 FFGPU 完成第一版，保留 CPU 参考结果。有现成引擎时，把 `ffgpu compile` 放进资源构建步骤。只有分析器确认某个阶段确实受限，再单独替换该阶段的实现。一个 iOS 应用可以保留自己的 Metal 帧循环，只把滤镜或材质交由 FFGPU 生成。
+**To get started**, write the first version with FFGPU and keep CPU reference results. With an existing engine, add `ffgpu compile` to the asset build. Profile the application before replacing individual stages. For instance, an iOS app can retain its Metal frame loop while using generated filters or materials.
 
-手写原生程序更容易利用特定硬件功能，例如定制线程组协作、混合精度或独有渲染状态。当前 FFGPU 张量使用固定形状、连续行优先 `f32`，场景以静态网格为主。骨骼动画、自动阴影贴图和任意线程同步尚未内置。完整边界见[语言说明](language.md)和[场景说明](scene.md)。
+Handwritten native shaders give easier access to specialized hardware features such as custom threadgroup collaboration, mixed precision and unusual render states. FFGPU tensors are fixed-shape, contiguous, row-major `f32`. Scenes primarily use static meshes. Skeletal animation, automatic shadow maps and arbitrary thread synchronization are outside the current feature set. See [language](language.md) and [scenes](scene.md) for details.
 
-### 同一场景怎样导出五个目标
+### Exporting the same scene for five targets
 
 ```sh
 target/release/ffgpu compile examples/studio.ff --size 1280x768 --variants -o out/studio-all
 ```
 
-省略 `-t` 默认生成五个目标。安装了 DXC 时，在上述命令中加上 `--dxc dxc` 可同时得到 DXIL。二进制包附带的 `out/studio-shaders` 已经包含五个目标、可用的通用变体和 DXIL，可以直接交给下面的宿主。
+Omitting `-t` selects all five targets. With DXC installed, add `--dxc dxc` for DXIL. The binary bundle's `out/studio-shaders` includes all five targets, available generic variants and DXIL. The following hosts can load it directly.
 
-| 目标名 | [studio.ff](../examples/studio.ff) 中花瓶表面的一个程序 | 加载代码 |
+| Target | A vase surface program in [studio.ff](../examples/studio.ff) | Loader |
 |---|---|---|
 | `metal` | `program3.vert.metal`、`program3.frag.metal` | [metal.hpp](../examples/native/metal.hpp) |
 | `opengl` | `program3.vert`、`program3.frag` | [opengl.hpp](../examples/native/opengl.hpp) |
 | `vulkan` | `program3.vert.spv`、`program3.frag.spv` | [vulkan_scene.hpp](../examples/native/vulkan_scene.hpp) |
-| `d3d` | `program3.vert.hlsl`、`program3.frag.hlsl`，可附同名前缀的 `.dxil` | [d3d12.hpp](../examples/native/d3d12.hpp) |
+| `d3d` | `program3.vert.hlsl` and `program3.frag.hlsl`, optionally with matching `.dxil` files | [d3d12.hpp](../examples/native/d3d12.hpp) |
 | `webgpu` | `program3.vert.wgsl`、`program3.frag.wgsl` | [scene.mjs](../runtime/scene.mjs) |
 
-上表中的编号仅适用于当前示例。实际程序根据 `draws[i].program` 找 `programs[index].stages`，每个阶段从 `shaders` 选目标，再取 `file` 和 `entry`。读取编译好的 DXIL 用 `binary`。不要把 `program3` 或 `main` 写死。不同目标的入口可能不同。
+These indices are specific to this example. Use `draws[i].program` to find `programs[index].stages`. For each stage, select the target from `shaders` and read `file` and `entry`. Read `binary` for precompiled DXIL. Avoid hard-coding `program3` or `main`. Entry points can vary by target.
 
-### 渲染附件与抗锯齿
+### Render attachments and antialiasing
 
-场景包先检查 `resolve`。空值表示一次几何绘制阶段。非空时先按 `resolve.width` 和 `resolve.height` 分配可采样的临时颜色和深度附件，按清单完成所有网格绘制。再用 `resolve.stages` 的顶点和片元着色器，读取临时颜色与深度，在原始大小的目标上画一个全屏三角形。单采样管线的深度比较用 `always`，允许深度写入，关闭混合。下文的网格代码展示第一阶段，完整宿主均包含第二阶段。具体见[采样规则](scene.md#尺寸与抗锯齿)。自行接入时也可用 `--aa 1` 生成只需第一阶段的包。
+Check `resolve` on the scene package. A null value means one geometry pass. Otherwise, allocate sampleable temporary color and depth attachments at `resolve.width` by `resolve.height` and draw all meshes in manifest order. Use the vertex and fragment shaders in `resolve.stages` to sample temporary color and depth and draw a fullscreen triangle at output size. For this single-sample resolve pipeline, set depth comparison to `always`, enable depth writes and disable blending. The mesh examples show the first pass. Full hosts include the second pass. See [sampling rules](scene.md#dimensions-and-antialiasing). Use `--aa 1` for a package requiring just the first pass.
 
-### 一个 draw 需要哪些数据
+### Data for one draw
 
-以静物场景的第 5 次绘制为例，数组下标从零开始。
+Consider the fifth draw of the still life. Indices are zero-based.
 
-| 清单字段 | 在本例中读到的值 | 宿主操作 |
+| Manifest field | Example value | Host action |
 |---|---|---|
-| `draws[4].mesh` | `4` | 上传 `mesh4.vertices` 和 `mesh4.indices`，取 `meshes[4].index_count` 的值 45,696 |
-| `draws[4].program` | `3` | 选择上表中的顶点和片元程序 |
-| `draws[4].uniform` | `draw4.uniform` | 将 560 字节绑定到顶点、片元两个阶段的槽 0 |
-| `draws[4].textures[0]` | `binding=1`、`texture=0` | 用 `textures[0]` 的宽高和文件创建基础色纹理 |
-| `draws[4].depth_write`、`blend` | `true`、`false` | 写深度，关闭混合 |
+| `draws[4].mesh` | `4` | Upload `mesh4.vertices` and `mesh4.indices` and read 45,696 from `meshes[4].index_count` |
+| `draws[4].program` | `3` | Select the vertex and fragment programs above |
+| `draws[4].uniform` | `draw4.uniform` | Bind 560 bytes at slot 0 in both vertex and fragment stages |
+| `draws[4].textures[0]` | `binding=1`, `texture=0` | Create the base color texture using the dimensions and file in `textures[0]` |
+| `draws[4].depth_write`, `blend` | `true`, `false` | Write depth and disable blending |
 
-顶点步长为 64 字节。位置、法线、UV、颜色和切线的偏移是 0、12、24、32、48，分别有 3、3、2、4、4 个 `f32` 分量。索引用 `uint32`。创建 RGBA8 UNORM 颜色目标和 D32F 深度目标，按清单清屏一次，按序绘制所有 `draws`。这里有 9 次绘制、93,682 个三角形，重复使用的程序只需创建一次。详见[所有绑定和透明混合规则](scene.md#编译到五个后端)。
+The stride is 64 bytes. Position, normal, UV, color and tangent have offsets 0, 12, 24, 32 and 48, with 3, 3, 2, 4 and 4 `f32` components respectively. Use `uint32` indices. Create RGBA8 UNORM color and D32F depth targets. Clear once as specified in the manifest, then process `draws` in order. This example uses nine draws and 93,682 triangles. Create each reused program once. See [bindings and alpha blending](scene.md#compiling-to-five-backends).
 
 ## Metal
 
-**已有 Mac 或 iOS 工程**可以只带上导出目录和自己的加载代码。以下示例可执行文件使用 macOS 框架。移植到 iOS 时，取 [metal.hpp](../examples/native/metal.hpp) 的 Metal 部分接入现有设备和渲染目标，无需移植 macOS 的 CGL 和命令行入口。
+**Existing Mac or iOS apps** can ship the export directory and their own loader. The example executable uses macOS frameworks. For iOS, integrate the Metal parts of [metal.hpp](../examples/native/metal.hpp) with your device and render targets. The macOS CGL and CLI entry points are optional host components.
 
 ```sh
 target/release/ffgpu compile examples/wave.ff --size 1001x601 -t metal --variants -o out/wave-metal
@@ -109,11 +109,11 @@ target/ffgpu-native metal out/wave-metal --time 0.6 -o out/wave-metal.png
 target/ffgpu-native metal out/wave-metal --time 1.2 --generic -o out/wave-generic.png
 ```
 
-两次绘制复用磁盘上的同一份包。`--time` 仅修改内存中每个常量块的 `uniform.offsets.time` 字段，当前偏移 204 字节。`--generic` 优先加载通用代码，某一对着色器没有单独的通用版本时复用默认版本。
+Both draws reuse one on-disk package. `--time` edits only the `uniform.offsets.time` field of each in-memory constant block, currently at byte 204. `--generic` prefers generic code and reuses the default pair when there is no separate generic version.
 
-### 从 .metal 创建管线
+### Creating a pipeline from .metal
 
-在已有的 Objective-C++ 项目中，引入 [package.hpp](../examples/native/package.hpp) 和 [metal.hpp](../examples/native/metal.hpp)。下面展示如何从清单取出这一次绘制所用的两个函数。给定已创建的 `id<MTLDevice> device`，项目工作目录包含 `out/wave-metal`。
+Include [package.hpp](../examples/native/package.hpp) and [metal.hpp](../examples/native/metal.hpp) in your Objective-C++ project. This example obtains the two shader functions for a draw from the manifest. It assumes an existing `id<MTLDevice> device` and `out/wave-metal` in the working directory.
 
 ```objc
 NSString *dir = @"out/wave-metal";
@@ -128,11 +128,11 @@ desc.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
 desc.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
 ```
 
-`metalFunction` 读取源文件，调用 [Metal 源码编译接口](https://developer.apple.com/documentation/metal/mtldevice/makelibrary%28source%3Aoptions%3A%29) 创建库，然后按 `entry` 找函数。这条路径不需要先生成 `.metallib`。两个阶段分别建库，可避免同名入口冲突。随后按上面的布局设置 `desc.vertexDescriptor`，匹配渲染目标格式和混合模式，创建并缓存管线。
+`metalFunction` reads the source, uses the [Metal source compilation API](https://developer.apple.com/documentation/metal/mtldevice/makelibrary%28source%3Aoptions%3A%29) to build a library, then looks up `entry`. This path needs no prebuilt `.metallib`. Separate libraries for the two stages avoid entry point collisions. Set `desc.vertexDescriptor` to match the vertex layout above, specify the render target formats and blend state, then create and cache the pipeline.
 
-### 编码每次绘制
+### Encoding draws
 
-以下片段假设当前编码器已经设置对应管线、深度状态及目标。`uniforms`、`vertices`、`indices` 为已上传的 `MTLBuffer`。`textures` 按清单的纹理数组顺序排列。
+The encoder already has the matching pipeline, depth state and targets. `uniforms`, `vertices` and `indices` are populated `MTLBuffer` objects. The order of `textures` follows the manifest's texture array.
 
 ```objc
 [encoder setVertexBuffer:uniforms offset:0 atIndex:0];
@@ -149,7 +149,7 @@ Dict mesh = scene.meshes[number(draw[@"mesh"])];
             indexBufferOffset:0];
 ```
 
-[Apple 的索引绘制接口](https://developer.apple.com/documentation/metal/mtlrendercommandencoder/drawindexedprimitives%28type%3Aindexcount%3Aindextype%3Aindexbuffer%3Aindexbufferoffset%3A%29)要求传索引元素数。不要把索引缓冲的字节数当成 `indexCount`。独立示例最后用 blit 读回私有目标并去掉每行填充。实时应用可在自己的渲染循环继续使用这些纹理，省去读回和 PNG 编码。
+[Apple's indexed draw API](https://developer.apple.com/documentation/metal/mtlrendercommandencoder/drawindexedprimitives%28type%3Aindexcount%3Aindextype%3Aindexbuffer%3Aindexbufferoffset%3A%29) takes the number of index elements. Convert byte lengths to counts before passing `indexCount`. The standalone example uses a blit to read back private targets and removes row padding. A real-time app can keep using the textures directly and skip readback and PNG encoding.
 
 ## OpenGL
 
@@ -158,12 +158,12 @@ target/release/ffgpu compile examples/paint.ff -t opengl --size 960x540 -o out/p
 target/ffgpu-native opengl out/paint-gl --time 0.5 -o out/paint-gl.png
 ```
 
-[paint.ff](../examples/paint.ff) 同时用到顶点位移、纹理采样、法线贴图和边缘光。`.vert` 与 `.frag` 都是 GLSL 4.10 文本。独立程序用 CGL 创建上下文和离屏 FBO。已有 OpenGL 应用可沿用自己的上下文。
+[paint.ff](../examples/paint.ff) combines vertex displacement, texture sampling, normal mapping and rim lighting. Both `.vert` and `.frag` contain GLSL 4.10 source. The standalone app creates a CGL context and an offscreen FBO. Existing OpenGL applications can use their current context.
 
-1. 按阶段调用 `glShaderSource`、`glCompileShader`、`glAttachShader`，然后 [glLinkProgram](https://github.com/KhronosGroup/OpenGL-Refpages/blob/main/gl4/glLinkProgram.xml)。检查编译和链接日志。
-2. 用 `glVertexAttribPointer` 配置位置 0 到 4，绑定顶点与索引缓冲。把所有活动的 uniform block 都映射到绑定点 0。
-3. 用片元清单的 `samplers` 将绑定号转换为 uniform 名称，调用 `glActiveTexture`、`glBindTexture` 和 `glUniform1i`。不要根据 GLSL 变量名猜测贴图顺序。
-4. 按每个 draw 设置深度写入和混合状态。由 `glDrawElements` 提交索引三角形。
+1. Call `glShaderSource`, `glCompileShader` and `glAttachShader` for each stage, then [glLinkProgram](https://github.com/KhronosGroup/OpenGL-Refpages/blob/main/gl4/glLinkProgram.xml). Check compilation and link logs.
+2. Use `glVertexAttribPointer` for locations 0–4, bind the vertex and index buffers and map every active uniform block to binding point 0.
+3. Use `samplers` in the fragment manifest to map binding numbers to uniform names. Call `glActiveTexture`, `glBindTexture` and `glUniform1i`. Texture order comes from the manifest.
+4. Set depth writes and blending for each draw and submit indexed triangles with `glDrawElements`.
 
 ```cpp
 glUseProgram(program);
@@ -177,20 +177,20 @@ glDepthMask(writeDepth ? GL_TRUE : GL_FALSE);
 glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, nullptr);
 ```
 
-完整代码见 [glProgram、glPicture 和 glScene](../examples/native/opengl.hpp)。导出的 GLSL 已做坐标适配，示例中 `glReadPixels` 的首行对应输出图顶部。若你直接绘制到窗口，按窗口呈现约定检查 Y 方向，避免再次翻转贴图和读回结果。
+See [glProgram, glPicture and glScene](../examples/native/opengl.hpp) for complete code. Exported GLSL already adapts coordinates. The first row from `glReadPixels` corresponds to the top of the output image in this example. When drawing directly to a window, check its Y convention and avoid flipping textures and readbacks twice.
 
-macOS 的 CGL 路径支持此处的 OpenGL 4.1 图形示例。计算着色器要求 [OpenGL 4.3 的计算派发](https://github.com/KhronosGroup/OpenGL-Refpages/blob/main/gl4/glDispatchCompute.xml)。macOS 新项目优先考虑 Metal，参见 [Apple 的 OpenGL 平台说明](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/OpenGL-MacProgGuide/opengl_intro/opengl_intro.html)。在 macOS 上，`ffgpu run examples/gradient.ff --device opengl -o out/gradient-gl.png` 和 `ffgpu run examples/ball.ff --device opengl -o out/ball-gl.png` 都直接调用 CGL。用 `ffgpu info --backend opengl` 可查看版本与渲染上限。
+On macOS, CGL supports the OpenGL 4.1 graphics examples here. Compute requires [OpenGL 4.3 dispatch](https://github.com/KhronosGroup/OpenGL-Refpages/blob/main/gl4/glDispatchCompute.xml). For new macOS projects consider Metal first. See [Apple's OpenGL platform notes](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/OpenGL-MacProgGuide/opengl_intro/opengl_intro.html). Both `ffgpu run examples/gradient.ff --device opengl -o out/gradient-gl.png` and `ffgpu run examples/ball.ff --device opengl -o out/ball-gl.png` use CGL directly. Check the version and rendering limits with `ffgpu info --backend opengl`.
 
 ## Vulkan
 
-**macOS arm64 二进制包**带本地 Vulkan Loader 和 MoltenVK。以下两条命令分别调用 FFGPU 和独立的 Vulkan 加载器。启动脚本只为子进程配置驱动路径。
+The **macOS arm64 binary bundle** ships a local Vulkan Loader and MoltenVK. These two commands use FFGPU and the standalone Vulkan host respectively. The launcher sets driver paths only for its child process.
 
 ```sh
 scripts/ffgpu-vulkan run examples/studio.ff --size 1280x768 --verify -o out/vk-direct.png
 scripts/ffgpu-vulkan native out/studio-shaders -o out/vk.png --depth-raw out/vk.f32
 ```
 
-**从源码构建**时，在已设置 `VULKAN_SDK`、Loader 和可用 ICD 的 macOS 环境中运行下面的命令。`scripts/build-native --vulkan` 需要 SDK 的 `include/` 和 `lib/`。若只要导出 `.spv`，无需开启 `moltenvk` 特性或安装 Vulkan 驱动。
+**To build from source** on macOS, configure `VULKAN_SDK`, the Loader and a working ICD. `scripts/build-native --vulkan` uses the SDK's `include/` and `lib/`. Exporting `.spv` alone needs neither the `moltenvk` feature nor a Vulkan driver.
 
 ```sh
 cargo build --release --locked --features moltenvk
@@ -199,17 +199,17 @@ target/release/ffgpu compile examples/studio.ff --size 1280x768 -t vulkan -o out
 target/ffgpu-native vulkan out/studio-vk -o out/studio-vk.png
 ```
 
-[SPIR-V](https://docs.vulkan.org/guide/latest/what_is_spirv.html) 已是二进制中间表示。示例用 Vulkan-Hpp 读取 32 位字并创建 `VkShaderModule`。模块的 `codeSize` 用字节计，着色阶段的 `pName` 使用清单的 `entry`。宿主示例选用 Vulkan 1.1 以上设备。
+[SPIR-V](https://docs.vulkan.org/guide/latest/what_is_spirv.html) is a binary intermediate representation. The example reads 32-bit words via Vulkan-Hpp and creates a `VkShaderModule`. Supply `codeSize` in bytes and use the manifest's `entry` for the shader stage's `pName`. The example selects a Vulkan 1.1 or newer device.
 
-- [vulkan.hpp](../examples/native/vulkan.hpp) 创建实例、设备、队列、显存和图像，按可用性启用 portability 扩展。
-- [vulkan_scene.hpp](../examples/native/vulkan_scene.hpp) 使用描述符集 0，绑定 0 为两个阶段共享的 `UNIFORM_BUFFER`。其余场景纹理用 `SAMPLED_IMAGE`，着色器按纹素读取，不需要独立 sampler。视口高度为正，深度范围为 0 到 1。
-- [vulkan_picture.hpp](../examples/native/vulkan_picture.hpp) 处理没有顶点缓冲的全屏三角形。[compute.hpp](../examples/native/compute.hpp) 展示存储缓冲和跨阶段内存屏障。
+- [vulkan.hpp](../examples/native/vulkan.hpp) creates the instance, device, queue, GPU memory and images and enables portability extensions when available.
+- [vulkan_scene.hpp](../examples/native/vulkan_scene.hpp) uses descriptor set 0. Binding 0 is a `UNIFORM_BUFFER` shared by both stages. Other scene textures use `SAMPLED_IMAGE` with direct texel reads and no separate sampler. Viewport height is positive. Depth spans 0 to 1.
+- [vulkan_picture.hpp](../examples/native/vulkan_picture.hpp) draws a fullscreen triangle without a vertex buffer. [compute.hpp](../examples/native/compute.hpp) illustrates storage buffers and memory barriers between stages.
 
-在 Linux 或 Windows 工程复用 Vulkan 代码时，可以保留 Vulkan-Hpp 的资源和管线逻辑，改用项目自己的文件与 JSON 读取器。随附的加载器使用了 Foundation，编译脚本面向 macOS。
+For Linux or Windows, reuse the Vulkan-Hpp resources and pipeline logic with your own file and JSON readers. The included loader uses Foundation and its build script targets macOS.
 
 ## Direct3D 12
 
-**Windows x64 二进制包**带已编译的 DXIL 和两个互相独立的入口。以下为 PowerShell 命令。
+The **Windows x64 binary bundle** includes precompiled DXIL and two independent entry points. Use these PowerShell commands.
 
 ```powershell
 .\target\release\ffgpu.exe run examples\studio.ff --device d3d --size 1280x768 --verify -o out\direct.png
@@ -219,7 +219,7 @@ target/ffgpu-native vulkan out/studio-vk -o out/studio-vk.png
 .\target\release\ffgpu-d3d12.exe out\studio-shaders -o out\dx12.png --depth-raw out\dx12.f32
 ```
 
-**编译自己的程序**时，需要可用的 [DXC](https://github.com/microsoft/DirectXShaderCompiler)。源码包先在 Visual Studio x64 开发者终端运行 `cargo build --release --locked` 和 `scripts\build-native.cmd`。只处理已有 DXIL 时无需再安装 DXC。
+**To compile your own DXIL**, install [DXC](https://github.com/microsoft/DirectXShaderCompiler). With the source package, first run `cargo build --release --locked` and `scripts\build-native.cmd` in a Visual Studio x64 developer shell. Existing DXIL runs independently of the DXC installation.
 
 ```powershell
 .\target\release\ffgpu.exe compile examples\affine.ff -t d3d --dxc dxc -o out\affine-dx12
@@ -231,17 +231,17 @@ target/ffgpu-native vulkan out/studio-vk -o out/studio-vk.png
 .\target\release\ffgpu-d3d12.exe out\wave-dx12 --generic --warp -o out\wave-warp.png
 ```
 
-- CLI 目标名是 `d3d`。省略 `--dxc` 得到 HLSL 2018 源码。传入 `--dxc dxc` 后还会生成 `.dxil` 和资源索引 `program.dx12`。场景还会生成 `scene.dx12` 和 `generic.dx12`。没有另行编译通用变体的程序会在两个索引中使用同一套着色器。`--warp` 选择软件设备，不代表硬件帧率。
-- 集成到现有引擎时，可直接读 `manifest.json` 中的 `binary`。若自行调用 DXC，按清单传入 `-HV 2018 -E ENTRY -T PROFILE -O3`，顶点、像素、计算阶段的 profile 分别为 `vs_6_0`、`ps_6_0`、`cs_6_0`。
-- 3D 场景的 [D3D12 管线](https://learn.microsoft.com/en-us/windows/win32/direct3d12/managing-graphics-pipeline-state-in-direct3d-12) 使用 `LOC0` 到 `LOC4` 输入语义，常量 `b0`，纹理 `t1` 到 `t5`，均在 space 0。常量块有效数据为 560 字节，可按 256 字节对齐分配 768 字节。按绘制参数设置深度写入和混合，使用 `DrawIndexedInstanced`。
-- [计算宿主](../examples/native/d3d12_compute.hpp) 按索引创建 SRV 和 UAV，对每个算子阶段执行 `Dispatch`。`--tensor x=-3,-1,0,2,5` 输出 `[0,0,1,5,11]`。每个输入可用一次 `--tensor`，也能以 `--tensor x=@input.f32` 读取连续的小端浮点数。
-- [图形宿主](../examples/native/d3d12.hpp) 负责读取资源、创建根签名和绘制。[独立入口](../examples/native/d3d12.cpp) 用 Windows Imaging Component 读写 PNG。滤镜按输入顺序重复传 `-i`。带超采样的场景还要执行 `resolve`，通过 `--depth-raw` 可取得输出尺寸的浮点深度。
+- The CLI target is `d3d`. The compiler emits HLSL 2018 by default. Adding `--dxc dxc` writes `.dxil` files and a `program.dx12` resource index. Scenes also include `scene.dx12` and `generic.dx12`. If no separate generic program was compiled, both indices use the same shaders for that program. `--warp` selects a software device, so its frame rates measure software performance.
+- An existing engine can read `binary` from `manifest.json`. To invoke DXC yourself, use `-HV 2018 -E ENTRY -T PROFILE -O3` with manifest entry points. Vertex, pixel and compute profiles are `vs_6_0`, `ps_6_0` and `cs_6_0` respectively.
+- The [D3D12 scene pipeline](https://learn.microsoft.com/en-us/windows/win32/direct3d12/managing-graphics-pipeline-state-in-direct3d-12) uses `LOC0` through `LOC4` input semantics, constants at `b0` and textures at `t1` through `t5`, all in space 0. The 560-byte constant block fits in a 768-byte allocation aligned to 256 bytes. Set depth writes and blending per draw and use `DrawIndexedInstanced`.
+- The [compute host](../examples/native/d3d12_compute.hpp) creates SRVs and UAVs by index and calls `Dispatch` per stage. `--tensor x=-3,-1,0,2,5` produces `[0,0,1,5,11]`. Supply `--tensor` once per input or use `--tensor x=@input.f32` for contiguous little-endian floats.
+- The [graphics host](../examples/native/d3d12.hpp) reads resources, creates root signatures and draws. The [standalone program](../examples/native/d3d12.cpp) uses Windows Imaging Component for PNG I/O. Repeat `-i` for filters in input order. Supersampled scenes need a `resolve` pass. Use `--depth-raw` for output-sized float depth.
 
-本次已验证 Windows x64 交叉编译、DXC 编译与 DXIL 反汇编。HLSL 也经 DXC 转换成 SPIR-V 并在 Vulkan 执行。尚未在 Windows 上执行 D3D12。包内提供 `.\scripts\check-d3d12.cmd` 和 `.\scripts\check-d3d12.cmd --warp` 以复现驱动测试。
+Windows x64 cross-compilation, DXC compilation and DXIL disassembly passed. HLSL also ran on Vulkan after DXC conversion to SPIR-V. Windows D3D12 execution remains unverified. Run `.\scripts\check-d3d12.cmd` or `.\scripts\check-d3d12.cmd --warp` in the bundle to exercise the actual driver.
 
 ## WebGPU
 
-使用生成的 [program.mjs](integration.md#webgpu) 可以直接传入应用的设备调用。只想看模型，用第一行生成单文件网页。需要从已有项目加载独立着色器，用下面的 `compile` 和[普通网页示例](../examples/native/webgpu.html)。
+Pass your application's device to the generated [program.mjs](integration.md#webgpu). To preview a model, generate a standalone HTML file with the first command. To load separate shaders in an existing project, see the `compile` command and [web page example](../examples/native/webgpu.html).
 
 ```sh
 target/release/ffgpu view examples/studio.ff examples/wave.ff -o out/view.html
@@ -249,7 +249,7 @@ target/release/ffgpu compile examples/studio.ff --size 1280x768 -t webgpu -o out
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-在项目根目录启动本地服务器后，打开[独立加载页面](http://127.0.0.1:8000/examples/native/webgpu.html?scene=web-studio)。`scene` 指定 `out/` 下的目录名，页面按 HTTP 读取清单、WGSL 和资源。二进制包还预置了 `studio-shaders`、`wave-shaders`、`triangle`，可直接切换。源码包可用以下命令生成页面按钮对应的内容。
+After starting a local server in the project root, open the [standalone loader](http://127.0.0.1:8000/examples/native/webgpu.html?scene=web-studio). The `scene` parameter selects a directory under `out/`. The page reads the manifest, WGSL and assets over HTTP. The binary package includes `studio-shaders`, `wave-shaders` and `triangle`. For a source build, generate the button targets with these commands.
 
 ```sh
 target/release/ffgpu compile examples/studio.ff --size 1280x768 -t webgpu -o out/studio-shaders
@@ -257,7 +257,7 @@ target/release/ffgpu compile examples/wave.ff --size 1001x601 -t webgpu --varian
 target/release/ffgpu compile examples/shaders.ff --size 512x384 -t webgpu -o out/triangle
 ```
 
-下面是核心调用。假设 HTML 位于项目根目录，包含 `<canvas></canvas>`，JS 以模块方式执行。
+This code assumes a page in the project root with `<canvas></canvas>` and a module script.
 
 ```js
 import {loadScene} from "./runtime/scene.mjs";
@@ -278,11 +278,11 @@ window.addEventListener("pagehide", e => {
 });
 ```
 
-示例根据清单中的 `animated` 判断是否显示播放按钮，从 `scene.initialTime` 开始计时。动画每帧重新取得 `getCurrentTexture()`，更新 `scene.setTime(seconds)` 后调用 `scene.draw(...)`。会话和管线可以复用。当前 [WebGPU 加载器](../runtime/scene.mjs) 要求目标格式和大小与清单相同。如果应用已有 BGRA8 交换链，先 `scene.draw()` 得到 RGBA8 纹理，再由应用的呈现通道采样这张图。参见 [WebGPU 画布约定](https://www.w3.org/TR/webgpu/#canvas-context)。
+The example shows a play button based on the manifest's `animated` flag. Time starts at `scene.initialTime`. On every frame, get a fresh `getCurrentTexture()`, update `scene.setTime(seconds)` and call `scene.draw(...)`. Reuse the session and pipelines. The current [WebGPU loader](../runtime/scene.mjs) requires the manifest's dimensions and target format. For a BGRA8 swapchain, use `scene.draw()` to obtain an RGBA8 texture and sample it in the presentation pass. See [WebGPU canvas rules](https://www.w3.org/TR/webgpu/#canvas-context).
 
-### 用 Node.js 无窗口渲染
+### Headless rendering in Node.js
 
-[webgpu.mjs](../examples/native/webgpu.mjs) 使用 Node.js 22 或更新版本、Dawn 和同一份清单。浏览器页面不需要安装 npm 包。
+[webgpu.mjs](../examples/native/webgpu.mjs) uses Node.js 22 or newer, Dawn and the same manifest. Browser pages run without npm packages.
 
 ```sh
 npm install --prefix target/web-test --ignore-scripts webgpu@0.6.2
@@ -290,18 +290,18 @@ export FFGPU_DAWN="$PWD/target/web-test/node_modules/webgpu/index.js"
 node examples/native/webgpu.mjs out/web-studio -o out/webgpu.png --depth-raw out/webgpu.f32
 ```
 
-支持 `--time 0.6`、`--static` 和 `--generic`。默认允许加载器对带变体的场景做设备实测。单文件预览的静态参考图不能证明 WebGPU 已运行，可看页面是否提示 `Live WebGPU`。
+Options include `--time 0.6`, `--static` and `--generic`. By default, the loader can benchmark scene variants on the device. A standalone preview can display a static reference even when WebGPU is unavailable. Look for `Live WebGPU` to confirm live execution.
 
-## 图片程序
+## Image programs
 
-以先绘制日落、再添加玻璃球为例。第一步无需输入，第二步将日落 PNG 绑定为 `image`。
+Render a sunset and add a glass sphere. The first step has no inputs. The second binds the sunset PNG as `image`.
 
 ```sh
 target/release/ffgpu run examples/sunset.ff --device metal --size 1280x720 -o out/sunset.png
 target/release/ffgpu run examples/lens.ff --device metal -i out/sunset.png -o out/lens.png
 ```
 
-同一效果也可以从导出文件生成。独立宿主通过 `manifest.json` 自动识别这是图片包。
+The same effect can be produced from exported files. The standalone host identifies an image package from `manifest.json`.
 
 ```sh
 target/release/ffgpu compile examples/sunset.ff --size 1280x720 -o out/sky
@@ -310,11 +310,11 @@ target/ffgpu-native metal out/sky -o out/sky.png
 target/ffgpu-native opengl out/glass -i out/sky.png -o out/glass.png
 ```
 
-第一张图由 Metal 绘制，第二张图由 OpenGL 处理。也可使用 `scripts/ffgpu-vulkan native out/glass -i out/sky.png -o out/glass-vk.png`。`layers.ff` 等双输入程序按顺序传入两次 `-i`。独立示例使用系统 ImageIO 解码，优先用 RGBA8 PNG 做逐像素验证。其他编码的色彩管理和透明通道舍入可能与命令行解码器不同。
+Here Metal draws the first image and OpenGL processes it. You can also run `scripts/ffgpu-vulkan native out/glass -i out/sky.png -o out/glass-vk.png`. For two-input programs such as `layers.ff`, pass `-i` twice in order. The standalone sample decodes via system ImageIO. Prefer RGBA8 PNG for pixel comparisons. Color management and alpha rounding for other encodings may differ from the CLI decoder.
 
-图片模式无需网格、索引和场景常量。按 `inputs[].binding` 绑定纹理，提交三个顶点。Metal 调用 `drawPrimitives:vertexStart:vertexCount:`，OpenGL 调用 `glDrawArrays(GL_TRIANGLES,0,3)`，Vulkan 用 `vkCmdDraw`，D3D12 用 `DrawInstanced(3,1,0,0)`。直通 Alpha 和色彩约定见[图片导出接口](rendering.md)。
+An image program needs no meshes, indices or scene constants. Bind textures using `inputs[].binding` and submit three vertices. Use `drawPrimitives:vertexStart:vertexCount:` in Metal, `glDrawArrays(GL_TRIANGLES,0,3)` in OpenGL, `vkCmdDraw` in Vulkan and `DrawInstanced(3,1,0,0)` in D3D12. See [image exports](rendering.md) for straight alpha and color conventions.
 
-在 WebGPU 里，下面的方式可以把两步连起来，中途无需 PNG 文件。`device` 已创建，模块路径从项目根目录计算。
+In WebGPU you can chain the passes without intermediate PNG files. Assume an existing `device` and module paths relative to the project root.
 
 ```js
 import {loadPicture} from "./runtime/render.mjs";
@@ -331,11 +331,11 @@ try {
 }
 ```
 
-`run` 会读回到 CPU。只想显示时用 `glass.draw({image:texture}, destination)`，令 `destination` 指向匹配的渲染目标。
+`run` reads back to the CPU. To display the result, call `glass.draw({image:texture}, destination)` with a matching render target as `destination`.
 
-## 张量计算
+## Tensor computation
 
-[affine.ff](../examples/affine.ff) 接收 5 个数，乘二、加一，再把负数置零。
+[affine.ff](../examples/affine.ff) takes five numbers, doubles them, adds one and clamps negative values to zero.
 
 ```ff
 x = input(5)
@@ -350,23 +350,23 @@ target/ffgpu-native metal out/affine-demo --data '{"x":[1,2,3,4,5]}'
 scripts/ffgpu-vulkan native out/affine-demo --data @examples/affine.json
 ```
 
-[输入文件](../examples/affine.json) 中的 `[-3,-1,0,2,5]` 得到 `[0,0,1,5,11]`，内联的新输入得到 `[3,5,7,9,11]`。形状不变即可重复使用导出包。另一个示例 [predict.ff](../examples/predict.ff) 包含内置数据、矩阵乘法与 Softmax，无需 `--data`。
+The [input file](../examples/affine.json) provides `[-3,-1,0,2,5]`, producing `[0,0,1,5,11]`. The second inline input produces `[3,5,7,9,11]`. Reuse the package as long as the shape stays fixed. [predict.ff](../examples/predict.ff) includes its own data, matrix multiplication and softmax and runs without `--data`.
 
-### 自己写执行器时
+### Writing a custom executor
 
-1. 按 `slot_bytes` 分配所有物理缓冲区。按 `inputs` 填入 `name` 对应的外部数据或 `values` 中的常量。槽容量可能大于本次输入的数据量。
-2. 顺序处理 `stages`。每个阶段读取 `bindings` 的 `slot`、`binding`、`bytes` 和 `access`，使用本阶段选择的代码、`dispatch` 和 `workgroup`。`dispatch` 是工作组数量，`workgroup` 才是组内线程数。
-3. 保证上一阶段的写入对后续阶段可见。完成后从 `output.slot` 读取 `output.bytes` 个字节，按 `output.shape` 解释。恒等程序可以没有任何计算阶段。
+1. Allocate physical buffers from `slot_bytes`. Populate each slot using external data identified by `name` or literals from `values` in `inputs`. A slot's capacity can exceed the input size.
+2. Process `stages` in order. Read `slot`, `binding`, `bytes` and `access` from `bindings`. Use the chosen stage's shader, `dispatch` and `workgroup` together. `dispatch` counts workgroups and `workgroup` counts threads per group.
+3. Make writes visible to later stages. On completion, read `output.bytes` bytes from `output.slot` and interpret them using `output.shape`. Identity programs may have zero compute stages.
 
-| 目标 | 对应操作 |
+| Target | API calls |
 |---|---|
-| Metal | [metalCompute](../examples/native/compute.hpp) 用 `setBuffer` 绑定槽，按 `metal_threadgroup_bytes` 分配线程组共享内存，用 `dispatchThreadgroups` 发起计算 |
-| Vulkan | [vulkanCompute](../examples/native/compute.hpp) 将 set 0 的绑定设为 `STORAGE_BUFFER`，按清单 `vkCmdDispatch`，派发间加内存屏障 |
-| OpenGL 4.3+ | 编译 `.comp`，使用 SSBO 和 `glBindBufferRange`，调用 `glDispatchCompute`。依赖派发间用 `GL_SHADER_STORAGE_BARRIER_BIT`，缓冲区读回前用 `GL_BUFFER_UPDATE_BARRIER_BIT` |
-| D3D12 | `.hlsl` 或 DXIL，原始缓冲区的只读输入映射到 `tN`，写入映射到 `uN`，按资源状态设置转换和 UAV 屏障，调用 `Dispatch` |
-| WebGPU | [loadFFGPU](../runtime/webgpu.mjs) 接受清单地址，`await model.run({x:new Float32Array([-3,-1,0,2,5])})` 返回扁平数组 |
+| Metal | [metalCompute](../examples/native/compute.hpp) binds slots with `setBuffer`, allocates threadgroup memory according to `metal_threadgroup_bytes` and calls `dispatchThreadgroups` |
+| Vulkan | [vulkanCompute](../examples/native/compute.hpp) maps set 0 bindings to `STORAGE_BUFFER`, uses the manifest for `vkCmdDispatch` and inserts memory barriers between dispatches |
+| OpenGL 4.3+ | Compile `.comp` and use SSBOs with `glBindBufferRange`. Call `glDispatchCompute`. Use `GL_SHADER_STORAGE_BARRIER_BIT` between dependent dispatches and `GL_BUFFER_UPDATE_BARRIER_BIT` before readback |
+| D3D12 | Load `.hlsl` or DXIL. Map raw read-only inputs to `tN` and writable buffers to `uN`. Add state transitions and UAV barriers and call `Dispatch` |
+| WebGPU | [loadFFGPU](../runtime/webgpu.mjs) takes a manifest URL. `await model.run({x:new Float32Array([-3,-1,0,2,5])})` returns a flat array |
 
-已有 OpenGL 4.3 上下文和已链接计算程序时，`affine.ff` 的第一阶段可以这样调用。示例中的两个 SSBO 分别保存 5 个输入和 5 个输出，实际工程从清单中读取长度和绑定号。
+With a current OpenGL 4.3 context and a linked compute program, use this code for the first stage of `affine.ff`. The two SSBOs hold five inputs and five outputs. An application should read sizes and bindings from the manifest.
 
 ```cpp
 glUseProgram(program);
@@ -379,24 +379,24 @@ float values[5];
 glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(values), values);
 ```
 
-这个 OpenGL 计算片段需要支持 4.3 的驱动。macOS 独立宿主只为 Metal 和 Vulkan 实现了计算入口。更完整的 [Rust、C++ 和 JavaScript 张量示例](integration.md) 展示了可复用会话。
+This OpenGL compute snippet requires a 4.3 driver. The standalone macOS host provides compute entry points for Metal and Vulkan. See [Rust, C++ and JavaScript tensor examples](integration.md) for reusable sessions.
 
-## Metal 内核性能实测
+## Metal kernel measurements
 
-问题是把同一条公式交给 FFGPU 生成，和手写 Metal 相比，内核本身要付出多少代价。这里使用 [map.ff](../examples/map.ff) 的 `relu(2*x+y)`。两个输入各有 4,194,304 个 `f32` 元素，输出也是同样长度。四个版本都在**同一个原生 Metal 程序**里运行。
+What is the kernel cost of generating the same formula with FFGPU versus writing Metal by hand? This test uses `relu(2*x+y)` from [map.ff](../examples/map.ff). Two inputs and one output each contain 4,194,304 `f32` elements. All four implementations run in **one native Metal process**.
 
-| M4 Pro 上的实现 | 调度 | GPU 中位耗时 | 第 25 至 75 百分位 |
+| Implementation on M4 Pro | Dispatch | Median GPU time | 25th to 75th percentile |
 |---|---|---:|---:|
-| FFGPU 离线默认 | 128 线程，每线程 4 个值 | 203.10 µs | 202.33–206.37 µs |
-| FFGPU 本机选优 | 128 线程，每线程 1 个值 | 202.01 µs | 201.12–205.56 µs |
-| 手写 Metal 标量 | 128 线程，每线程 1 个值 | 201.94 µs | 200.96–204.29 µs |
-| 手写 Metal 向量 | 128 线程，每线程 4 个值 | 203.00 µs | 202.00–212.85 µs |
+| FFGPU offline default | 128 threads, 4 values per thread | 203.10 µs | 202.33–206.37 µs |
+| FFGPU tuned locally | 128 threads, 1 value per thread | 202.01 µs | 201.12–205.56 µs |
+| Handwritten scalar Metal | 128 threads, 1 value per thread | 201.94 µs | 200.96–204.29 µs |
+| Handwritten vector Metal | 128 threads, 4 values per thread | 203.00 µs | 202.00–212.85 µs |
 
-本次选优版和手写标量版相差约 0.07 µs，远小于单个实现的测量波动。对这条简单的逐元素公式，未观察到足以分出快慢的差距。这个结论只适用于本机、这组输入与这两种手写实现。矩阵乘法、复杂材质、3D 整帧和应用端到端延迟需要单独测量。
+The tuned plan and handwritten scalar kernel differed by about 0.07 µs, well within the variation of each measurement. There was no clear winner for this elementwise formula. The result applies only to this machine, these inputs and these two handwritten implementations. Benchmark matrix multiplication, complex materials, 3D frames and end-to-end latency separately.
 
-[原始样本与统计](native-metal-m4-pro.json) · [同一队列对照程序](../examples/native/compare_metal.mm) · [手写 Metal](../examples/native/map.metal)
+[Raw samples and statistics](native-metal-m4-pro.json) · [Same-queue benchmark](../examples/native/compare_metal.mm) · [Handwritten Metal](../examples/native/map.metal)
 
-### 怎样复测
+### Reproducing the measurement
 
 ```sh
 target/release/ffgpu compile examples/map.ff -t metal -o out/map-static
@@ -405,59 +405,59 @@ clang++ -std=c++20 -O2 -fobjc-arc -framework Foundation -framework Metal example
 target/compare-metal out/map-static out/map-tuned > out/map-comparison.json
 ```
 
-程序先逐元素校验全部输出，再复用同一设备、队列、三块缓冲区和相同输入，轮换四个实现的先后顺序。每种实现先热身 8 轮，正式计时 32 轮，每轮在一个命令缓冲中派发 8 次。完成后用 [GPU 结束时间减开始时间](https://developer.apple.com/documentation/metal/mtlcommandbuffer/gpuendtime)，除以派发次数。上表合并运行 3 次得到的每种实现 96 个样本。
+The benchmark verifies every output value and reuses the device, queue, three buffers and inputs. It rotates the order of the four implementations. Each implementation runs eight warmups, then 32 timed rounds, each with eight dispatches per command buffer. After completion, divide [GPU end time minus start time](https://developer.apple.com/documentation/metal/mtlcommandbuffer/gpuendtime) by the dispatch count. This table combines three runs for 96 samples per implementation.
 
-结果排除了设备初始化、编译、首次自动选优、输入上传、CPU 校验和读回。它比较代码生成质量。若要比较工具启动和真实应用开销，请分开记录 `prepare_ms`、`run_readback_ms` 和持续帧耗时。`ffgpu bench` 中的候选计时采用另一套计时流程，不能直接混入本表。详见[自动调优与性能记录](performance.md)。
+The measurements isolate generated kernels by excluding device setup, compilation, first-run tuning, uploads, CPU verification and readback. To evaluate application costs, measure `prepare_ms`, `run_readback_ms` and steady-state frame times separately. `ffgpu bench` uses a different timing procedure. Keep its results separate. See [tuning and performance](performance.md).
 
-### 选优在哪里发生
+### When tuning happens
 
-| 使用方式 | 实际行为 |
+| Workflow | Selection behavior |
 |---|---|
-| 默认 `compile` | 根据形状和程序静态选择，不查询部署机器的速度 |
-| 张量 `bench --out DIR` | 本机实测并导出所选调度。换设备、驱动或形状后建议重新测量 |
-| 张量或场景 `compile --variants` | 输出可用变体。独立 Metal、OpenGL、Vulkan、D3D12 示例不会自行跑调优器 |
-| `ffgpu run examples/ball.ff --bench 21 --verify` | 在当前设备比较适用的通用和特化方案，对照 CPU，报告绘制耗时 |
-| `ffgpu run examples/gradient.ff --bench 21 --verify` | 通过 wgpu 比较适用的 2D 采样实现。图片导出和 macOS CGL 的图片路径使用静态选择 |
-| WebGPU 加载器 | 带候选的张量和场景包支持在目标设备测量。默认场景自动测量受像素数限制 |
+| Default `compile` | Static choice from shape and program, independent of deployment device speed |
+| Compute `bench --out DIR` | Measures on the current device and exports the selected schedule. Rerun after changes to hardware, drivers or shapes |
+| Compute or scene `compile --variants` | Exports available alternatives. The standalone Metal, OpenGL, Vulkan and D3D12 examples do not run a tuner |
+| `ffgpu run examples/ball.ff --bench 21 --verify` | Compares applicable generic and specialized plans on this device, checks against CPU and reports draw time |
+| `ffgpu run examples/gradient.ff --bench 21 --verify` | Compares applicable 2D sampling implementations via wgpu. Offline image exports and macOS CGL images use static selection |
+| WebGPU loader | Can measure compute and scene packages with alternatives on the target device. Automatic scene tuning has a pixel limit |
 
-自动选优的范围是编译器提供的合法候选。实测结果受设备负载、频率与输入分布影响，没有跨设备的全局最优保证。
+Tuning covers the compiler's legal candidates. Load, clock frequency and input distribution affect the result. There is no global optimum guaranteed across devices.
 
-## 接入实时应用
+## Real-time integration
 
-**用 FFGPU 运行库**时，C++ 可从 [scene.cpp](../examples/scene.cpp) 开始。下面的可执行文件需要链接 `libffgpu.dylib`，这一点与前面的独立宿主不同。
+**For the FFGPU runtime**, C++ users can start with [scene.cpp](../examples/scene.cpp). This executable links `libffgpu.dylib`.
 
 ```sh
 clang++ -std=c++17 -Iinclude examples/scene.cpp -Ltarget/release -lffgpu -Wl,-rpath,@loader_path/release -o target/scene-example
 target/scene-example examples/studio.ff out/from-cpp.png metal
 ```
 
-C 接口的 `ffgpu_scene_load` 创建一次会话，循环里可以反复 `ffgpu_scene_set_time`、`ffgpu_scene_set_camera`。`ffgpu_scene_render` 会读回像素，`ffgpu_scene_render_png` 还会编码文件。需要保留图形结果在 GPU 时，参考 [Rust 合成示例](../examples/scene_filter.rs)，它将 3D 画面直接送入 2D 描边程序。
+In C, create a session once with `ffgpu_scene_load` and update `ffgpu_scene_set_time` and `ffgpu_scene_set_camera` in a loop. `ffgpu_scene_render` reads back pixels and `ffgpu_scene_render_png` also encodes a file. The [Rust composition example](../examples/scene_filter.rs) keeps results on the GPU and feeds the 3D frame straight into a 2D outline pass.
 
-**接入已有原生引擎**时，建议把离线、加载和每帧工作分开。
+**For an existing native engine**, separate offline builds, loading and frame work.
 
-| 时机 | 做什么 |
+| When | Work |
 |---|---|
-| 构建素材 | `compile`，按平台打包清单、资源和需要的目标。仅加载可信的程序和模型 |
-| 场景加载 | 解析清单，按唯一网格和贴图上传。按程序、目标格式、深度与混合状态缓存管线 |
-| 每帧 | 更新本帧使用的常量，避免覆盖仍在使用的缓冲区。按绘制顺序绑定资源并提交 |
-| 改变相机 | 更新视图投影矩阵、相机位置和方向，重新排序透明物体。WebGPU 可直接用 `scene.setCamera` |
-| 输出 | 实时显示时继续使用 GPU 纹理。截图、测试或离线任务才读回 |
-| 释放 | 等相应 GPU 工作完成，回收管线、图像、缓冲区与会话 |
+| Asset build | Run `compile` and package the manifest, resources and required targets per platform. Load only trusted programs and models |
+| Scene load | Parse the manifest and upload unique meshes and textures. Cache pipelines by program, target format, depth and blend state |
+| Every frame | Update constants without overwriting in-flight buffers. Bind resources and submit in draw order |
+| Camera change | Update view-projection, camera position and direction and sort transparent objects again. WebGPU provides `scene.setCamera` |
+| Output | Keep GPU textures for presentation. Read back for screenshots, tests and offline work |
+| Cleanup | Wait for relevant GPU work and reclaim pipelines, images, buffers and sessions |
 
-原生示例为了让命令行直接得到 PNG，每次进程启动都会创建设备并等待绘制完成。不要把启动一次进程的时间当成持续渲染的帧时间，也不要在游戏循环里反复启动命令行。
+The standalone examples create a device at startup and wait for completion to write PNGs. Process startup time includes work outside steady-state frames. Keep a persistent session for game loops.
 
-## 排错
+## Troubleshooting
 
-| 现象 | 检查方法 |
+| Symptom | What to check |
 |---|---|
-| `compile` 后没有图片 | 运行 `ffgpu run examples/ball.ff -o out/ball.png` 直接出图，或者把输出目录传给独立宿主 |
-| `Missing shader` | 打开清单，确认导出时包含当前目标。Metal 看 `entry`，OpenGL 看 `samplers` |
-| 修改 `.ff` 后独立程序没有变化 | 重新 `compile` 到新目录，确认宿主传入的路径正确 |
-| 画面上下颠倒、偏色或遮挡错误 | 检查 Y 翻转次数、RGBA/BGRA、sRGB 自动转换、列主序矩阵、深度清除值和 `depth_write` |
-| 模型有形状却没有材质 | 对照每个 `draw.textures`，检查实际绑定号、各自宽高和文件长度 |
-| 找不到 `program.dx12` 或 `scene.dx12` | 用 `-t d3d --dxc dxc` 重新编译。旧版导出包需要重新生成索引 |
-| Vulkan 找不到设备 | 包内用 `scripts/ffgpu-vulkan`。源码构建检查 SDK、Loader、ICD 与 `moltenvk` 特性 |
-| 浏览器加载失败 | 用 localhost 提供整个目录，检查开发者工具中清单、WGSL 和二进制请求。单文件 `view` 可离线打开 |
-| 要确认多个后端输出一致 | 看[验证步骤](validation.md)，按像素与深度容差对比。PNG 压缩方式不同会导致文件哈希不同 |
+| No image after `compile` | Run `ffgpu run examples/ball.ff -o out/ball.png` or pass the export directory to a standalone host |
+| `Missing shader` | Confirm the manifest includes the target. Check Metal `entry` or OpenGL `samplers` |
+| Edits to `.ff` have no effect on a standalone program | Run `compile` into a fresh directory and check the host's path |
+| Inverted image, color shift or incorrect occlusion | Check Y flips, RGBA/BGRA, automatic sRGB conversion, column-major matrices, depth clear and `depth_write` |
+| Correct shape but missing material | Compare each `draw.textures` entry with actual bindings, dimensions and file lengths |
+| Missing `program.dx12` or `scene.dx12` | Recompile with `-t d3d --dxc dxc`. Older packages need new indices |
+| Vulkan cannot find a device | Use `scripts/ffgpu-vulkan` in the bundle. For source builds check the SDK, Loader, ICD and `moltenvk` feature |
+| Browser load failure | Serve the whole directory on localhost and inspect manifest, WGSL and binary requests in developer tools. A standalone `view` page can open offline |
+| Comparing backend outputs | Follow [validation](validation.md) with pixel and depth tolerances. PNG compression differences can change file hashes |
 
-更多示例见 [3D 场景](scene.md)、[图片处理](rendering.md)、[张量语言](language.md) 和 [C、Rust、JS 接入](integration.md)。
+More examples cover [3D scenes](scene.md), [image processing](rendering.md), [the tensor language](language.md) and [C, Rust and JS integration](integration.md).

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FFGPU · WebGPU package viewer</title>
+<title data-label>FFGPU · WebGPU package viewer</title>
 <style>
 * { box-sizing:border-box }
 body { background:#f6f6f1; color:#143633; font:15px/1.5 system-ui,sans-serif; margin:0 }
@@ -25,21 +25,27 @@ p { margin:0; color:#49605c; overflow-wrap:anywhere }
   <header>
     <h1>FFGPU <span>WebGPU</span></h1>
     <nav aria-label="Exported scenes">
-      <a href="?scene=studio-shaders">Still life</a>
-      <a href="?scene=wave-shaders">Waves</a>
-      <a href="?scene=triangle">Triangle</a>
+      <a data-label href="?scene=studio-shaders">Still life</a>
+      <a data-label href="?scene=wave-shaders">Waves</a>
+      <a data-label href="?scene=triangle">Triangle</a>
     </nav>
+    <button type="button" id="language"></button>
   </header>
   <p id="error" role="alert" hidden></p>
   <canvas hidden aria-label="Live rendering from exported WGSL"></canvas>
   <footer>
-    <p id="info" role="status">Loading the scene package…</p>
-    <button id="play" hidden>Play</button>
+    <p id="info" role="status"><span data-label>Loading the scene package…</span></p>
+    <button data-label id="play" hidden>Play</button>
   </footer>
 </main>
 <script type="module">
 import {requestGraphicsDevice} from "../../runtime/render.mjs";
 import {loadScene} from "../../runtime/scene.mjs";
+import {viewerLanguage} from "../viewer.mjs";
+
+const catalog = await fetch("../viewer.zh.txt").then(r => r.ok ? r.text() : "").catch(() => "");
+const ui = viewerLanguage(catalog);
+document.querySelector("#language").hidden = !catalog;
 
 const name = new URL(location.href).searchParams.get("scene") || "studio-shaders";
 const info = document.querySelector("#info"), error = document.querySelector("#error");
@@ -55,21 +61,22 @@ function stop() {
   device?.destroy();
   device = undefined;
 }
-function fail(message) {
+function fail(message, raw = false) {
   stop();
   play.hidden = canvas.hidden = true;
-  info.textContent = "Serve the project root on localhost and check that the package includes WebGPU.";
-  error.textContent = message;
+  ui.text(info, "Serve the project root on localhost and check that the package includes WebGPU.");
+  if (raw) ui.text(error, "", message);
+  else ui.text(error, message);
   error.hidden = false;
 }
 
-try {
-  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw Error("Choose a directory directly under out/");
+async function start() {
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) return fail("Choose a directory directly under out/");
   const adapter = await navigator.gpu?.requestAdapter();
-  if (!adapter) throw Error("No WebGPU adapter available");
+  if (!adapter) return fail("No WebGPU adapter available");
   device = await requestGraphicsDevice(adapter);
   device.lost.then(event => { if (event.reason !== "destroyed") fail("Device lost. Reload the page."); });
-  device.addEventListener("uncapturederror", event => fail(event.error.message));
+  device.addEventListener("uncapturederror", event => fail(event.error.message, true));
   scene = await loadScene(device, "../../out/" + name + "/manifest.json");
   canvas.width = scene.width;
   canvas.height = scene.height;
@@ -79,8 +86,11 @@ try {
   // Draw directly to the current surface texture. No CPU readback is needed.
   canvas.hidden = false;
   scene.draw(context.getCurrentTexture());
-  info.textContent = [name, scene.width+" × "+scene.height, scene.stats.draws+(scene.stats.draws===1?" draw":" draws"),
-    scene.stats.triangles.toLocaleString("en-US")+(scene.stats.triangles===1?" triangle":" triangles"), scene.report.selected].join(" · ");
+  const draws = document.createElement("span"), triangles = document.createElement("span");
+  ui.text(draws, scene.stats.draws === 1 ? "draw" : "draws");
+  ui.text(triangles, scene.stats.triangles === 1 ? "triangle" : "triangles");
+  info.replaceChildren(name + " · " + scene.width + " × " + scene.height + " · " + scene.stats.draws + " ",
+    draws, " · " + scene.stats.triangles.toLocaleString("en-US") + " ", triangles, " · " + scene.report.selected);
 
   let seconds = scene.initialTime, last = 0;
   function tick(now) {
@@ -96,14 +106,15 @@ try {
     if (frame !== undefined) {
       cancelAnimationFrame(frame);
       frame = undefined;
-      play.textContent = "Play";
+      ui.text(play, "Play");
     } else {
       last = performance.now();
       frame = requestAnimationFrame(tick);
-      play.textContent = "Pause";
+      ui.text(play, "Pause");
     }
   };
   window.addEventListener("pagehide",event => { if (!event.persisted) stop(); });
-} catch (e) { fail(e.message); }
+}
+await start().catch(e => fail(e.message, true));
 </script>
 </html>

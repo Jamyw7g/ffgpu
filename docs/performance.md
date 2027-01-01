@@ -1,57 +1,57 @@
-# 自动调优与性能记录
+# Automatic tuning and performance
 
-**简体中文** · [English](performance.en.md) · [文档目录](README.md) · [语言手册](language.md) · [后端兼容性](compatibility.md)
+**English** · [简体中文](performance.zh.md) · [Contents](README.md) · [Language reference](language.md) · [Backend compatibility](compatibility.md)
 
-[0.3.1 版 Metal 内核对照](backends.md#metal-内核性能实测) 在同一宿主内交替测试默认导出、设备选优和两种手写实现。
+The [0.3.1 Metal kernel comparison](backends.md#metal-kernel-measurements) alternates the default export, a device-tuned plan and two handwritten implementations in one host.
 
-3D 模式请看[场景选优与计时](scene.md#自动选优与实测)。图片模式请看[绘制候选、逐像素校验与性能记录](rendering.md#自动选优与计时)。本篇讨论张量调优，以下矩阵与归约数据来自 0.1 版。
+For 3D see [scene tuning and timing](scene.md#automatic-tuning-and-measurements). For images see [draw candidates, pixel checks and performance](rendering.md#automatic-tuning-and-timing). This page covers tensor tuning. The matrix and reduction results below are historical measurements from version 0.1.
 
-## 选择规则
+## Selection rules
 
-| 选项 | 行为 |
+| Option | Behavior |
 |---|---|
-| `--tune baseline` | 基础方案。逐元素每线程一个值，矩阵乘法每线程一个输出，归约采用 128 线程树形归约 |
-| `--tune off` | 使用形状规则选择的首选方案。保留编译期融合、常量化简等优化 |
-| `--tune auto` | 优先读取缓存。未命中时，图中任一阶段达到 65,536 个输出元素、归约输入元素或矩阵乘加时，对整图调优。更小的图使用静态方案 |
-| `--tune refresh` | 无论大小重新搜索。`bench` 默认使用此模式并启用 CPU 对照 |
+| `--tune baseline` | One value per thread for elementwise operations, one output per thread for matrix multiplication and a 128-thread tree for reductions |
+| `--tune off` | Use the preferred plan for the shape. Compile-time fusion and constant simplification still apply |
+| `--tune auto` | Read the cache first. On a miss, tune the graph if any stage reaches 65,536 output elements, reduction input elements or matrix multiply-adds. Smaller graphs use a static plan |
+| `--tune refresh` | Repeat the search for any size. `bench` defaults to this mode with CPU checks enabled |
 
-`--tune auto` 是 `run` 和 `eval` 的默认选项。离线 `build` 使用静态方案，不在开发机推测部署设备的速度。
+`--tune auto` is the default for `run` and `eval`. Offline `build` selects a static plan without estimating the deployment device's performance.
 
-搜索包括 64、128、256 线程的标量或四通道逐元素方案，直接矩阵乘法、共享内存分块、寄存器分块、向量加载和沿 K 维四项展开。按行归约在串行和 32、64、128、256 线程树形归约之间选择。Softmax 还会尝试把较短的行保存在寄存器中。形状不兼容的候选不会运行。
+The search includes scalar and four-wide elementwise kernels with 64, 128 or 256 threads, direct matrix multiplication, shared-memory tiles, register tiles, vector loads and four-way unrolling along K. Row reductions can be serial or use 32, 64, 128 or 256 threads in a tree. Softmax also tries keeping short rows in registers. The tuner skips candidates incompatible with the shape.
 
-1. 编译候选并在真实输入上执行。`--verify` 用 CPU 逐阶段对照，否则用首个能执行并返回有限值的 GPU 方案作对照，基础方案优先。结果不合格的候选记在 `rejected`。没有合格方案时报告错误。
-2. 预热并自动确定每批重复次数，最多 64 次。原生运行优先用 GPU 时间戳，无时间戳时使用队列提交到同步完成的时间。每轮轮换测量起点，按中位数选单阶段方案。
-3. 在同一设备和相同输入上比较逐阶段优选、基础和静态整图。相同方案只测一次。全图复测可以回退到通过校验的基础或静态组合。
-4. 在 `.ffgpu/` 原子写入整组调度名称。缓存键包含适配器信息、后端、可见驱动信息、设备限制、版本和所有候选的 WGSL 内容。形状和算子直接体现在生成代码中。缓存不包含用户张量、可执行文件或原生管线。驱动升级后可用 `refresh` 重测。
+1. Compile candidates and run them with real inputs. `--verify` compares each stage against CPU. Otherwise the reference is the first runnable GPU candidate with finite results, preferring the baseline. Failing candidates appear in `rejected`. If none pass, the tuner returns an error.
+2. Warm up and automatically choose up to 64 repetitions per batch. Native execution prefers GPU timestamps and falls back to timing from submission through queue synchronization. Rotate the starting candidate each round and select by median time per stage.
+3. Compare the stage winners together against the baseline and static graphs on the same device and inputs. Measure identical plans once. The whole-graph check can select a verified baseline or static combination.
+4. Atomically write schedule names to `.ffgpu/`. The cache key includes adapter data, backend, visible driver information, device limits, version and WGSL for every candidate. Shapes and operators are encoded in the shaders. Cached data excludes user tensors, executables and native pipelines. Use `refresh` after driver updates.
 
-目标是在给定设备、输入和候选集合内选择测量结果最好的方案。它没有穷举全部调度组合，也无法控制温度、其他进程和未来输入分布。缓存复用不会持续监控运行速度。
+The tuner seeks the best measured plan for this device, input and candidate set. It cannot exhaust all schedule combinations or control temperature, other processes and future inputs. Cache hits skip ongoing performance measurement.
 
-## M4 Pro 实测
+## M4 Pro measurements
 
-硬件为 Apple M4 Pro，macOS 27.3.1，Metal 后端，release 构建，f32，11 轮采样，开启 CPU 数值校验。以下时间单位均为微秒。[完整 JSON](metal-m4-pro.json) 包含每阶段候选、最大绝对误差、批次大小、计时范围、整图复测和独立进程记录。
+Measurements used an Apple M4 Pro on macOS 27.3.1 with Metal, a release build, f32, 11 timing rounds and CPU verification. All table times are in microseconds. The [full JSON](metal-m4-pro.json) contains candidates per stage, maximum absolute errors, batch sizes, timing ranges, whole-graph comparisons and separate-process results.
 
-### 同一会话交替测量整图
+### Alternating whole graphs in one session
 
-时间取 `search.comparison.trials` 中位数。基础方案也启用了算子融合。比值为基础耗时除以最终耗时。这里没有与厂商库、其他语言或峰值算力做比较。
+Times are medians from `search.comparison.trials`. The baseline also uses operator fusion. Ratios divide baseline time by selected time. The comparison covers FFGPU schedules only and makes no claim about vendor libraries, other languages or peak throughput.
 
-| 示例 | 派发数 | 基础 | 静态 | 最终选择 | 基础 / 最终 |
+| Example | Dispatches | Baseline | Static | Selected | Baseline / selected |
 |---|---:|---:|---:|---:|---:|
-| linear，256×512 乘 512×256，加偏置和 ReLU | 1 | 238.74 | 30.15 | 30.15 | 7.92× |
-| gemm，512×512 方阵乘法 | 1 | 869.12 | 82.27 | 82.27 | 10.56× |
-| map，4,194,304 项 | 1 | 209.59 | 210.08 | 205.94 | 1.02× |
+| linear, 256×512 by 512×256, bias and ReLU | 1 | 238.74 | 30.15 | 30.15 | 7.92× |
+| gemm, 512×512 square matrices | 1 | 869.12 | 82.27 | 82.27 | 10.56× |
+| map, 4,194,304 elements | 1 | 209.59 | 210.08 | 205.94 | 1.02× |
 | softmax，2048×513 | 1 | 40.46 | 40.01 | 33.97 | 1.19× |
-| dot，1,048,579 项 | 2 | 24.16 | 24.16 | 23.54 | 1.03× |
+| dot, 1,048,579 elements | 2 | 24.16 | 24.16 | 23.54 | 1.03× |
 | normalize，2048×513 | 4 | 72.77 | 72.77 | 66.58 | 1.09× |
-| attention，128×64 单头 | 3 | 34.90 | 17.34 | 16.99 | 2.05× |
+| attention, 128×64 single head | 3 | 34.90 | 17.34 | 16.99 | 2.05× |
 | edges，1080×1920 | 1 | 52.00 | 52.00 | 36.91 | 1.41× |
 
-`linear` 选中 `packed-8x2`，`gemm` 选中 `packed-8x8`。这两项与静态选择相同，表中的主要收益来自向量化与寄存器复用。该表使用了参与选优的计时，存在选择偏差。小幅差异可能落在噪声内。
+`linear` selected `packed-8x2` and `gemm` selected `packed-8x8`, matching static selection. Vectorization and register reuse account for most of these gains. Using the selection samples in the table introduces selection bias. Small differences can fall within noise.
 
-### 独立进程复测
+### Rerunning in separate processes
 
-同一份输入形状和固定种子，按轮次轮换执行顺序。每种模式启动三次新进程，各取 11 轮的中位数，再对三个中位数取中位数。只统计已准备好的整图派发。缓存命中由脚本检查。
+Use the same shapes and a fixed seed and rotate the order across rounds. Start three fresh processes per mode, take each process's median over 11 rounds, then take the median of those three medians. Only prepared whole-graph dispatches count. The script checks cache hits.
 
-| 示例 | 基础 | 静态 | 自动缓存 |
+| Example | Baseline | Static | Auto with cache |
 |---|---:|---:|---:|
 | linear | 229.28 | 29.99 | 30.10 |
 | gemm | 948.75 | 82.37 | 84.36 |
@@ -62,13 +62,13 @@
 | attention | 36.32 | 19.42 | 17.00 |
 | edges | 142.64 | 143.81 | 126.77 |
 
-跨进程复测反映了运行环境的变化。Softmax 缓存方案在三个进程的中位数分别约为 130.80、105.29、43.92 µs，本轮汇总比基础方案慢。map 的缓存方案也慢于静态方案。两项都应在部署设备的实际负载下重新测量。
+Separate processes expose changes in the execution environment. The cached softmax plan had process medians of about 130.80, 105.29 and 43.92 µs. Its aggregate was slower than baseline in this run. Cached map was also slower than static. Remeasure both on the deployment device under the expected workload.
 
-在加入整图比较之前，第一轮独立复测中 map 的基础和自动方案分别为 211.58、238.09 µs，使用的都是 `map-128x1`。dot 分别为 25.27、31.27 µs。相同代码在不同进程也会波动，因此现在优先同会话对照，独立复测仍然保留。
+Before whole-graph comparison was added, the first independent run reported 211.58 and 238.09 µs for baseline and auto map, both using `map-128x1`. Dot measured 25.27 and 31.27 µs respectively. Identical code can vary across processes. Same-session comparisons are now primary, with separate runs retained as an additional check.
 
-## 首次开销与复现
+## Startup cost and reproduction
 
-`bench --json` 的 `prepare_ms` 包含管线准备、输入上传、CPU 校验和候选搜索，不含初始设备打开。`run_readback_ms` 是单次整图执行并读回到主机的时间。`graph.median_us` 是数据驻留 GPU 的重复执行时间。以 `gemm` 为例，本轮完整调优准备约 613 ms，单次含读回约 0.353 ms。面向一次性小任务应优先用静态方案，频繁调用时保留会话。
+In `bench --json`, `prepare_ms` covers pipeline preparation, input uploads, CPU checks and candidate search. Opening the device is separate. `run_readback_ms` covers one whole-graph run and host readback. `graph.median_us` measures repeated runs with data on the GPU. In this run `gemm` took about 613 ms to prepare with full tuning and 0.353 ms for one run with readback. Prefer static plans for small one-off tasks and keep sessions for frequent calls.
 
 ```sh
 cargo build --release --locked
@@ -76,4 +76,4 @@ target/release/ffgpu bench examples/gemm.ff --device metal --samples 11 --json
 python3 scripts/benchmark.py --device metal --out out/benchmark.json
 ```
 
-其他设备可以把 `metal` 替换为 `gpu` 或对应的原生后端名。脚本在临时目录保留本轮调优缓存，不改写仓库中的测量记录。
+On other devices replace `metal` with `gpu` or the corresponding native backend. The script keeps its tuning cache in a temporary directory and preserves the measurements checked into the project.

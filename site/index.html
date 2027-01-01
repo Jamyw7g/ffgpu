@@ -11,8 +11,9 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v={{revision}}">
   <link rel="canonical" href="{{base}}{{page}}">
-  <link rel="alternate" hreflang="zh-Hans" href="{{base}}">
-  <link rel="alternate" hreflang="en" href="{{base}}en.html">
+  <link rel="alternate" hreflang="en" href="{{base}}">
+  <link rel="alternate" hreflang="zh-Hans" href="{{base}}zh.html">
+  <link rel="alternate" hreflang="x-default" href="{{base}}">
   <meta property="og:title" content="{{pageTitle}}">
   <meta property="og:description" content="{{description}}">
   <meta property="og:type" content="website">
@@ -48,7 +49,7 @@
   <div class="wrap hero">
     <div class="pitch">
       <div class="eyebrow"><i></i>{{intro}}</div>
-      <h1>{{first}}<br><span>{{second}}</span></h1>
+      <h1>{{first}}<br>{{second}}</h1>
       <p>{{lead}}</p>
       <div class="actions">
         <a class="button primary" href="#playground"><svg><use href="#play"/></svg>{{start}}</a>

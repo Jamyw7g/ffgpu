@@ -19,7 +19,6 @@ OUT = ROOT / "out"
 BASE = "https://jamyw7g.github.io/ffgpu/"
 REPO = "https://github.com/Jamyw7g/ffgpu"
 SAMPLES = {"affine": "affine", "sky": "guide/sky", "rim": "guide/rim"}
-MESSAGES = "reference ready modified busy running done filesCount result gpuDone noGpu timeout tooLarge inputError error busyFailed copied copyFail".split()
 
 
 def read(path):
@@ -43,16 +42,34 @@ def render(site):
     translations = {lang: messages(lang) for lang in ["en", "zh"]}
     if translations["en"].keys() != translations["zh"].keys():
         raise ValueError("The homepage translations are out of sync")
+    for lang, other in (("en", "zh"), ("zh", "en")):
+        translations[lang]["alternate"] = translations[other]["language"]
+    data = {"ui": translations, "examples": examples, "inputs": inputs}
+    head, body = read(SITE / "index.html").split("<body", 1)
+
+    # Static pages work without JavaScript. Mark only translated labels and
+    # attributes so the editor can change languages without a navigation.
+    def annotate(match):
+        attr, key = match.groups()
+        if key not in translations["en"]:
+            return match[0]
+        slot = "{{" + key + "}}"
+        if attr:
+            return f'{attr}="{slot}" data-msg-{attr}="{key}"'
+        return f'<span data-msg="{key}">{slot}</span>'
+
+    body = re.sub(r'(?:(aria-label|title|data-alt|alt)=")?\{\{(\w+)\}\}(?(1)")', annotate, body)
     for lang, words in translations.items():
-        data = {"ui": {key: words[key] for key in MESSAGES}, "examples": examples, "inputs": inputs}
         params = dict(words, version=version, revision=revision, base=BASE, repoUrl=REPO, lang=lang,
                       initial=examples["affine"],
                       locale="en" if lang == "en" else "zh-Hans", other="zh-Hans" if lang == "en" else "en",
-                      page="en.html" if lang == "en" else "", switch="./" if lang == "en" else "en.html")
+                      page="" if lang == "en" else "zh.html", switch="zh.html" if lang == "en" else "./")
         fields = {key: escape(value) for key, value in params.items()}
         fields["data"] = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-        page = re.sub(r"\{\{(\w+)\}\}", lambda match: fields[match[1]], read(SITE / "index.html"))
+        page = re.sub(r"\{\{(\w+)\}\}", lambda match: fields[match[1]], head + "<body" + body)
         (site / (params["page"] or "index.html")).write_text(page, encoding="utf-8")
+    # Old bookmarks such as en.html#playground should still open in English.
+    shutil.copyfile(site / "index.html", site / "en.html")
 
 
 def notices(dest):

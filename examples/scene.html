@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FFGPU · 3D Scenes</title>
+<title data-label>FFGPU · 3D Scenes</title>
 <style>
 :root{--ink:#153333;--accent:#11685f;--muted:#637272;--rule:#d6ded8;--paper:#f6f6f1}
 *{box-sizing:border-box}
@@ -17,6 +17,7 @@ header,.toolbar,.bottom,.scriptHead{justify-content:space-between}
 header{padding:0 0 23px;border-bottom:1px solid var(--rule)}
 .brand{font-size:22px;letter-spacing:-1px;font-weight:780}
 .brand span{letter-spacing:0;font-size:14px;font-weight:520;border-left:1px solid #bac8c3;padding-left:15px;margin-left:3px}
+#language{color:var(--accent);margin-left:auto;padding:6px 3px;font-size:14px;white-space:nowrap}
 #status{font-size:13px;display:flex;align-items:center;gap:8px;color:var(--muted)}
 #status:before{content:"";display:block;border-radius:50%;background:#c58038;width:8px;height:8px}
 #status.live:before{background:#20865f;box-shadow:0 0 0 4px #d8ede2}
@@ -60,14 +61,16 @@ pre{margin:0;padding:18px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywh
 @media(max-width:910px){main{display:block}#hint{margin-bottom:18px}pre{flex:auto;height:auto;max-height:440px}#list{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:550px){.page{width:93vw;padding-top:14px}header{padding-bottom:14px}.brand{font-size:19px;gap:6px}.brand span{font-size:12px;padding-left:8px}#status{font-size:11px}#list{gap:4px;margin:12px 0}#list img{width:36px}#list button{font-size:13px;gap:5px;padding:4px}.modes button,.act{padding:7px 10px}.actions{gap:5px}.bottom{flex-wrap:wrap}.metrics{width:100%;gap:24px}figure{border-radius:12px}}
 @media(max-width:650px){#list button{flex-direction:column;text-align:center}#list img{width:100%;aspect-ratio:2.2}.metrics{gap:14px}.bottom{flex-wrap:wrap}.scriptHead{padding:12px}.scriptHead button{flex-shrink:0}}
-@media(max-width:390px){.modes,.actions{width:100%}.modes button,.actions button{flex:1}.brand span{display:none}}
+@media(max-width:480px){.brand span{display:none}header{gap:7px}#language{font-size:13px}}
+@media(max-width:390px){.modes,.actions{width:100%}.modes button,.actions button{flex:1}}
 </style>
 <div class="page">
 <header>
 <div class="brand">
 <svg width="32" height="34" viewBox="0 0 34 36" aria-hidden="true"><path fill="#ee794a" d="m17 0 16 9-16 9L1 9Z"/><path fill="#1c766c" d="m1 11 15 8.5V36L1 27Z"/><path fill="#153333" d="M33 11 18 19.5V36l15-9Z"/></svg>
-FFGPU <span>3D Scenes</span>
+FFGPU <span data-label>3D Scenes</span>
 </div>
+<button id="language" type="button"></button>
 <span id="status" role="status">Preview</span>
 </header>
 <nav id="list" aria-label="Choose a scene"></nav>
@@ -80,25 +83,25 @@ FFGPU <span>3D Scenes</span>
 </figure>
 <div class="toolbar">
 <div class="modes" aria-label="Display mode">
-<button id="rgb" aria-pressed="true">Color</button>
-<button id="z" aria-pressed="false">Depth</button>
-<button id="ink" aria-pressed="false">Ink</button>
+<button data-label id="rgb" aria-pressed="true">Color</button>
+<button data-label id="z" aria-pressed="false">Depth</button>
+<button data-label id="ink" aria-pressed="false">Ink</button>
 </div>
 <div class="actions">
 <button class="act" id="aa" aria-pressed="true" hidden>4× AA</button>
-<button class="act" id="play" hidden>Play</button>
-<button class="act" id="reset" disabled>Reset</button>
-<button class="act primary" id="save">Save PNG</button>
+<button class="act" data-label id="play" hidden>Play</button>
+<button class="act" data-label id="reset" disabled>Reset</button>
+<button class="act primary" data-label id="save">Save PNG</button>
 </div>
 </div>
 <div class="bottom">
 <div><h1 id="title"></h1><div id="kind"></div></div>
-<div class="metrics"><span><b id="triangles"></b>Triangles</span><span><b id="draws"></b>Draws</span><span><b id="lights"></b>Lights</span></div>
+<div class="metrics"><span><b id="triangles"></b><span data-label>Triangles</span></span><span><b id="draws"></b><span data-label>Draws</span></span><span><b id="lights"></b><span data-label>Lights</span></span></div>
 </div>
 <p id="hint"></p>
 </section>
 <aside class="code">
-<div class="scriptHead"><span id="filename"></span><button id="copy">Copy code</button></div>
+<div class="scriptHead"><span id="filename"></span><button data-label id="copy">Copy code</button></div>
 <pre id="source" tabindex="0"></pre>
 </aside>
 </main>
@@ -108,6 +111,8 @@ FFGPU <span>3D Scenes</span>
 /*RENDER_RUNTIME*/
 const bundle = /*SCENE_DATA*/null;
 
+/*VIEWER_LANGUAGE*/
+const ui = viewerLanguage(/*VIEWER_LABELS*/"");
 const $ = id => document.getElementById(id);
 const {width,height,items,inkProgram} = bundle;
 const canvas=$("viewport"), zview=$("zview"), stage=$("stage");
@@ -118,7 +123,7 @@ $("list").style.setProperty("--items",Math.min(6,items.length));
 if (items.length===1) {
   $("list").hidden=true;
   $("list").nextElementSibling.style.marginTop="20px";
-  document.title=items[0].title+" · FFGPU";
+  ui.text(document.querySelector("title"),"",items[0].title+" · FFGPU");
 }
 canvas.width=zview.width=width;
 canvas.height=zview.height=height;
@@ -162,29 +167,29 @@ function highlight(code) {
   }
   src.append(code.slice(k)); src.scrollTop=0;
 }
-function state(status, hint) {
-  $("status").textContent=status;
+function state(status, hint, detail="") {
+  ui.text($("status"),status);
   $("status").classList.toggle("live",!!session);
   stage.classList.toggle("live",!!session);
   stage.tabIndex=session?0:-1;
-  $("hint").textContent=hint;
+  ui.text($("hint"),hint,detail);
   $("reset").disabled=!session;
   const samples=item.stats.samples_per_pixel ?? 1;
   const enabled=!session || antialias;
   $("aa").hidden=samples===1;
   $("aa").disabled=!session;
   $("aa").setAttribute("aria-pressed",String(enabled));
-  $("aa").textContent=enabled?samples+"× AA":"AA off";
-  $("aa").title=session?"Toggle supersampling to compare edges":"Supersampling in the saved preview";
+  ui.text($("aa"),enabled?samples+"× AA":"AA off");
+  ui.attribute($("aa"),"title",session?"Toggle supersampling to compare edges":"Supersampling in the saved preview");
   $("play").hidden=!item.animated || !session;
-  $("play").textContent=playing?"Pause":"Play";
+  ui.text($("play"),playing?"Pause":"Play");
 }
-function fallback(reason="Showing a pre-rendered frame. Enable WebGPU to move the camera.") {
+function fallback(reason="Showing a pre-rendered frame. Enable WebGPU to move the camera.",detail="") {
   session=null; playing=false;
   $("preview").src=item[mode];
   $("preview").hidden=false;
   canvas.hidden=zview.hidden=true;
-  state("Preview",reason);
+  state("Preview",reason,detail);
 }
 function display() {
   const isDepth=mode==="depth", isInk=mode==="ink";
@@ -275,7 +280,7 @@ async function paint(now) {
       if (current===ticket && session && mode==="depth") visualize(zctx,frame,true);
     }
   } catch(e) {
-    if (current===ticket) fallback("Rendering stopped. "+e.message);
+    if (current===ticket) fallback("Rendering stopped."," "+e.message);
   } finally {
     reading=false;
     trimCache();
@@ -287,8 +292,9 @@ async function select(next) {
   item=next;
   cursor=undefined;
   for (const b of $("list").children) b.setAttribute("aria-pressed",String(b.dataset.id===item.id));
-  $("title").textContent=item.title;
-  $("kind").textContent=item.summary+" · "+width+" × "+height;
+  if (item.filename) ui.text($("title"),"",item.title);
+  else ui.text($("title"),item.title);
+  ui.text($("kind"),item.summary," · "+width+" × "+height);
   for (const k of ["triangles","draws","lights"]) $(k).textContent=item.stats[k].toLocaleString("en-US");
   fallback();
   display();
@@ -306,14 +312,17 @@ async function select(next) {
     reset();
   } catch(e) {
     cache.delete(next.id);
-    if (current===ticket) fallback("Could not start live rendering. "+e.message);
+    if (current===ticket) fallback("Could not start live rendering."," "+e.message);
   }
 }
 for (const entry of items) {
   const b=document.createElement("button");
   const img=document.createElement("img");
   img.alt="";img.src=entry.color;
-  b.append(img,entry.title); b.dataset.id=entry.id;
+  const title=document.createElement("span");
+  if (entry.filename) title.textContent=entry.title;
+  else ui.text(title,entry.title);
+  b.append(img,title); b.dataset.id=entry.id;
   b.onclick=()=>select(entry);
   $("list").append(b);
 }
@@ -349,15 +358,15 @@ stage.onkeydown=e=>{
 $("copy").onclick=async()=>{
   try {
     await navigator.clipboard.writeText(mode==="ink"?inkProgram.source:item.source);
-    $("copy").textContent="Copied";
+    ui.text($("copy"),"Copied");
   } catch {
     const range=document.createRange();
     range.selectNodeContents($("source"));
     getSelection().removeAllRanges();
     getSelection().addRange(range);
-    $("copy").textContent="Selected";
+    ui.text($("copy"),"Selected");
   }
-  setTimeout(()=>{$("copy").textContent="Copy code";},1500);
+  setTimeout(()=>{ui.text($("copy"),"Copy code");},1500);
 };
 $("save").onclick=async()=>{
   const name=item.id+(mode==="color"?"":"-"+mode)+".png";
@@ -372,14 +381,14 @@ $("save").onclick=async()=>{
     const target=document.createElement("canvas");target.width=width;target.height=height;
     visualize(target.getContext("2d"),frame,saveMode==="depth");
     link.href=target.toDataURL("image/png");link.click();
-  } catch(e) { $("hint").textContent="Save failed. "+e.message; }
+  } catch(e) { ui.text($("hint"),"Save failed."," "+e.message); }
   finally {reading=false;trimCache();$("save").disabled=false;request();}
 };
 await select(item);
-if (navigator.gpu && globalThis.DecompressionStream) {
+async function startLive() {
   try {
     const adapter=await navigator.gpu.requestAdapter();
-    if (!adapter) throw new Error("No WebGPU adapter found");
+    if (!adapter) return fallback("No WebGPU adapter found");
     const available=await requestGraphicsDevice(adapter);
     inkFilter=await loadPicture(available,"https://bundle.invalid/manifest.json",url=>inkProgram.files[url.pathname.slice(1)]);
     device=available;
@@ -387,7 +396,11 @@ if (navigator.gpu && globalThis.DecompressionStream) {
     context.configure({device,format:"rgba8unorm",alphaMode:"opaque"});
     device.lost.then(()=>{device=null;ticket++;fallback("Device disconnected. Refresh the page to retry.");});
     await select(item);
-  } catch(e) {device=null;fallback("Could not start live rendering. "+e.message);}
+  } catch(e) {
+    device=null;
+    fallback("Could not start live rendering."," "+e.message);
+  }
 }
+if (navigator.gpu && globalThis.DecompressionStream) await startLive();
 </script>
 </html>

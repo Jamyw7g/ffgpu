@@ -83,7 +83,7 @@ fn source_and_documentation_snippets_have_no_han_text() {
         "site",
         "tests",
         "README.md",
-        "README.en.md",
+        "README.zh.md",
         "docs",
     ] {
         check(Path::new(name));

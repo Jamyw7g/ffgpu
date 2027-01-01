@@ -38,6 +38,8 @@ for (const [id, title, summary] of [
 }
 const bundle = JSON.stringify({width,height,items}).replaceAll("<","\\u003c");
 const html = text("examples/preview.html")
+  .replace("/*VIEWER_LANGUAGE*/", () => text("examples/viewer.mjs"))
+  .replace('/*VIEWER_LABELS*/""', () => JSON.stringify(text("examples/viewer.zh.txt")).replaceAll("<","\\u003c"))
   .replace("/*FFGPU_RUNTIME*/", () => text("runtime/render.mjs"))
   .replace("/*FFGPU_BUNDLE*/null", () => bundle);
 mkdirSync("out",{recursive:true});

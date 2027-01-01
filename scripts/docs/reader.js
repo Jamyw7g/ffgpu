@@ -3,7 +3,7 @@ const $ = selector => document.querySelector(selector);
 const book = JSON.parse($("#book").textContent);
 const assets = JSON.parse($("#assets").textContent);
 const chapters = Object.values(book.groups).flat();
-const initial = document.documentElement.lang === "en" ? "en" : "zh";
+const initial = document.documentElement.lang === "zh-Hans" ? "zh" : "en";
 const article = $("article");
 const finder = $("#finder");
 const viewer = $("#file");
@@ -44,13 +44,14 @@ function translate() {
   words = book.ui[lang];
   document.documentElement.lang = lang === "en" ? "en" : "zh-Hans";
   $("#brand").href = document.documentElement.dataset.site
-    ? (lang === "en" ? "en.html" : "./") : "#" + lang + "/home";
+    ? (lang === "zh" ? "zh.html" : "./") : "#" + lang + "/home";
   $("#version").textContent = "v" + book.version;
   $("#search span").textContent = words.search;
   $("#search").setAttribute("aria-label", words.search);
   $("#menu").setAttribute("aria-label", words.menu);
   $("#shade").setAttribute("aria-label", words.cancel);
   $("#language span").textContent = book.ui[lang === "en" ? "zh" : "en"].locale;
+  $("#language").lang = $("#language").hreflang = lang === "en" ? "zh-Hans" : "en";
   query.placeholder = words.shortcut;
   query.setAttribute("aria-label", words.search);
   finder.setAttribute("aria-label", words.search);
@@ -199,7 +200,8 @@ function route() {
   try { parts = decodeURIComponent(location.hash.slice(1)).split("/"); } catch { parts = []; }
   const [locale, name, slug] = parts;
   const valid = book.pages[locale + "/" + name];
-  const target = valid ? locale + "/" + name : initial + "/language";
+  const fallback = locale === "en" || locale === "zh" ? locale : initial;
+  const target = valid ? locale + "/" + name : fallback + "/language";
   closeMenu();
   finder.close();
   viewer.close();

@@ -1,7 +1,8 @@
 import {archive} from "./archive.mjs";
 
 const $ = selector => document.querySelector(selector);
-const {ui, examples, inputs} = JSON.parse($("#data").textContent);
+const {ui: translations, examples, inputs} = JSON.parse($("#data").textContent);
+let ui = translations[document.documentElement.lang === "zh-Hans" ? "zh" : "en"];
 const compilerURL = new URL("compiler.mjs", import.meta.url);
 compilerURL.search = new URL(import.meta.url).search;
 const source = $("#source"), highlight = $("#highlight"), numbers = $("#numbers");
@@ -24,19 +25,72 @@ for (const button of document.querySelectorAll("[data-pass]")) {
     $("#studio").alt = button.dataset.alt;
   };
 }
-$(".locale").onclick = event => {
-  if (["#playground", "#workflows", "#compatibility"].includes(location.hash)) {
-    event.currentTarget.hash = location.hash;
+// Locale is part of the address, not a browser preference. Switching in place
+// keeps drafts, the live GPU canvas and generated files entirely in memory.
+const locale = $(".locale");
+function switchLink() {
+  const other = document.documentElement.lang === "en" ? "zh-Hans" : "en";
+  locale.lang = locale.hreflang = other;
+  locale.href = (other === "en" ? "./" : "zh.html") + location.hash;
+}
+function message(el, key) {
+  el.dataset.msg = key;
+  el.textContent = ui[key];
+}
+function updateStatus(key) {
+  status.dataset.status = key;
+  let text = ui[key];
+  if (key === "done") {
+    text += " · " + target.selectedOptions[0].text + " · " + result.files.size + " " + ui.filesCount;
+  } else if (key === "gpuDone" && !frame.hidden) {
+    text += " · " + frame.width + " × " + frame.height;
   }
+  status.textContent = text;
+}
+function translate() {
+  const lang = location.pathname.endsWith("/zh.html") ? "zh" : "en";
+  if (ui === translations[lang]) return;
+  ui = translations[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  document.title = ui.pageTitle;
+  const canonical = $('link[hreflang="' + document.documentElement.lang + '"]').href;
+  $('link[rel="canonical"]').href = canonical;
+  $('meta[property="og:url"]').content = canonical;
+  $('meta[property="og:title"]').content = ui.pageTitle;
+  $('meta[name="description"]').content = $('meta[property="og:description"]').content = ui.description;
+  for (const el of document.querySelectorAll("[data-msg]")) el.textContent = ui[el.dataset.msg];
+  for (const attr of ["aria-label", "title", "alt", "data-alt"]) {
+    const marker = "data-msg-" + attr;
+    for (const el of document.querySelectorAll("[" + marker + "]")) {
+      el.setAttribute(attr, ui[el.getAttribute(marker)]);
+    }
+  }
+  for (const a of document.querySelectorAll('a[href^="docs.html#"]')) {
+    // Assigning a.hash would turn this into an absolute URL after one switch.
+    a.setAttribute("href", a.getAttribute("href").replace(/#(en|zh)\//, "#" + lang + "/"));
+  }
+  $("#studio").alt = $('[data-pass][aria-pressed="true"]').dataset.alt;
+  updateStatus(status.dataset.status);
+  switchLink();
+}
+switchLink();
+addEventListener("hashchange", switchLink);
+addEventListener("popstate", translate);
+locale.onclick = event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.pushState(null, "", locale.href);
+  translate();
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
 };
 
 async function copy(text) {
   const notice = $("#notice");
   try {
     await navigator.clipboard.writeText(text);
-    notice.textContent = ui.copied;
+    message(notice, "copied");
   } catch {
-    notice.textContent = ui.copyFail;
+    message(notice, "copyFail");
   }
   notice.hidden = false;
   clearTimeout(timer);
@@ -72,12 +126,12 @@ function colorize() {
 }
 source.onscroll = sync;
 
-function show(panel, caption, message) {
+function show(panel, caption, state) {
   for (const el of [values, frame, sample, output, errorBox]) el.hidden = panel !== el;
   for (const el of [file, $("#copy-code"), $("#download")]) el.hidden = panel !== output;
   label.hidden = panel === output;
-  label.textContent = caption;
-  status.textContent = message;
+  if (caption) message(label, caption);
+  updateStatus(state);
   status.classList.toggle("failed", panel === errorBox);
 }
 function tensor(array) {
@@ -122,7 +176,7 @@ function preview() {
   const original = source.value === examples[current];
   if (current === "affine") tensor(inputs.map(x => Math.max(0, x * 2 + 1)));
   else sample.src = "assets/docs/" + current + ".png";
-  show(current === "affine" ? values : sample, ui.reference, original ? ui.ready : ui.modified);
+  show(current === "affine" ? values : sample, "reference", original ? "ready" : "modified");
 }
 function selectExample(button) {
   current = button.dataset.example;
@@ -176,7 +230,7 @@ function exported(program) {
   file.value = names.find(s => /(?:kernel_\d+|\.frag)\.(?:hlsl|metal|wgsl|comp)$|\.frag$/.test(s))
     ?? names.find(s => s.endsWith(".hpp")) ?? names[0];
   displayFile();
-  show(output, "", ui.done + " · " + target.selectedOptions[0].text + " · " + names.length + " " + ui.filesCount);
+  show(output, "", "done");
 }
 $("#download").onclick = () => {
   const a = document.createElement("a");
@@ -188,20 +242,27 @@ $("#download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
 
+class PlaygroundError extends Error {
+  constructor(key) {
+    super(ui[key]);
+    this.key = key;
+  }
+}
+
 function build(run) {
   return new Promise((resolve, reject) => {
     worker ??= new Worker(compilerURL, {type: "module"});
-    function fail(message) {
+    function fail(key) {
       worker.terminate();
       worker = null;
-      reject(new Error(message));
+      reject(new PlaygroundError(key));
     }
-    const stop = setTimeout(() => fail(ui.timeout), 30000);
-    worker.onerror = () => { clearTimeout(stop); fail(ui.busyFailed); };
+    const stop = setTimeout(() => fail("timeout"), 30000);
+    worker.onerror = () => { clearTimeout(stop); fail("busyFailed"); };
     worker.onmessage = ({data}) => {
       clearTimeout(stop);
       if (data.program) resolve(data.program);
-      else reject(new Error(data.limit ? ui.tooLarge : data.error));
+      else reject(data.limit ? new PlaygroundError("tooLarge") : new Error(data.error));
     };
     worker.postMessage({source: source.value, name: current, graphics: current !== "affine", run,
                         target: run ? "webgpu" : target.value});
@@ -214,27 +275,27 @@ async function executeGPU(program) {
   const tensors = manifest.inputs?.filter(input => input.name !== undefined) ?? [];
   if (manifest.kind === "compute" && tensors.length) {
     if (tensors.length !== 1 || tensors[0].name !== "x" || manifest.slot_bytes[tensors[0].slot] !== inputs.length * 4) {
-      throw new Error(ui.inputError);
+      throw new PlaygroundError("inputError");
     }
     args.x = new Float32Array(inputs);
   }
-  if (!navigator.gpu) throw new Error(ui.noGpu);
-  status.textContent = ui.running;
+  if (!navigator.gpu) throw new PlaygroundError("noGpu");
+  updateStatus("running");
   const {Runtime} = await import("./browser/ffgpu.mjs");
   // Pass the already compiled package to the runtime. No second WASM download.
   const {requestGraphicsDevice} = await import("./browser/render.mjs");
   const adapter = await navigator.gpu.requestAdapter();
-  if (!adapter) throw new Error(ui.noGpu);
+  if (!adapter) throw new PlaygroundError("noGpu");
   const gpu = new Runtime(null, await requestGraphicsDevice(adapter), true);
   try {
     const data = await gpu.run(program, args);
     if (manifest.kind === "compute") {
       tensor(data);
-      show(values, ui.result, ui.gpuDone);
+      show(values, "result", "gpuDone");
     } else {
       const pixels = manifest.kind === "scene" ? data.color : data;
       frame.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
-      show(frame, ui.result, ui.gpuDone + " · " + frame.width + " × " + frame.height);
+      show(frame, "result", "gpuDone");
     }
   } finally {
     gpu.destroy();
@@ -249,14 +310,19 @@ async function execute(onGPU) {
   for (const el of controls) el.disabled = true;
   source.readOnly = true;
   preview();
-  status.textContent = ui.busy;
+  updateStatus("busy");
   try {
     const program = await build(onGPU);
     if (onGPU) await executeGPU(program);
     else exported(program);
   } catch (error) {
-    errorBox.textContent = error.message;
-    show(errorBox, ui.error, ui.error);
+    if (error instanceof PlaygroundError) message(errorBox, error.key);
+    else {
+      // Keep compiler and driver diagnostics verbatim across languages.
+      delete errorBox.dataset.msg;
+      errorBox.textContent = error.message;
+    }
+    show(errorBox, "error", "error");
   } finally {
     for (const el of controls) el.disabled = false;
     source.readOnly = false;

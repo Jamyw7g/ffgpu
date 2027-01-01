@@ -3,7 +3,7 @@ mod cli;
 mod view;
 #[cfg(feature = "native")]
 use cli::{Direct, Graphics};
-use cli::{ExportOptions, SourceOptions};
+use cli::{ExportOptions, SourceOptions, locale::Language};
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Parser, Subcommand, ValueEnum};
@@ -30,6 +30,9 @@ use std::{fs, path::PathBuf};
     )
 )]
 struct Cli {
+    /// Language for help and summaries
+    #[arg(long, global = true, value_enum, default_value = "en")]
+    lang: Language,
     #[command(subcommand)]
     command: Command,
 }
@@ -72,8 +75,10 @@ enum Command {
         file: PathBuf,
         #[command(flatten)]
         source: SourceOptions,
+        /// Optional JSON inputs or @file for inferring tensor shapes
         #[arg(long)]
         data: Option<String>,
+        /// Print the validation report as JSON
         #[arg(long)]
         json: bool,
     },
@@ -124,6 +129,7 @@ enum Command {
     #[cfg(feature = "native")]
     /// Show the selected GPU and timer
     Info {
+        /// Select the GPU backend
         #[arg(long, value_enum, default_value = "auto")]
         backend: Backend,
     },
@@ -199,7 +205,8 @@ fn tensor_data(data: Option<&str>) -> Result<(Shapes, Data)> {
     }
 }
 
-fn check(plan: &Plan<'_>, as_json: bool) -> Result<()> {
+fn check(plan: &Plan<'_>, as_json: bool, lang: Language) -> Result<()> {
+    let t = |key| lang.text(key);
     let g = plan.graph;
     let mut stages = vec![];
     for (i, s) in plan.stages.iter().enumerate() {
@@ -226,28 +233,44 @@ fn check(plan: &Plan<'_>, as_json: bool) -> Result<()> {
         }
         let stats = g.optimizations();
         println!(
-            "Output f32{:?} · dispatches {} · buffers {} · bytes {}",
+            "{} f32{:?} · {} {} · {} {} · {} {}",
+            t("Output"),
             g.output_shape().dims(),
+            t("dispatches"),
             plan.stages.len(),
+            t("buffers"),
             plan.slot_bytes.len(),
+            t("bytes"),
             plan.slot_bytes.iter().sum::<u64>()
         );
         println!(
-            "Constant and identity folds {} · common expressions {} · removed nodes {} · split reductions {}",
-            stats.folded, stats.common, stats.dead, stats.split_reductions
+            "{} {} · {} {} · {} {} · {} {}",
+            t("Constant and identity folds"),
+            stats.folded,
+            t("common expressions"),
+            stats.common,
+            t("removed nodes"),
+            stats.dead,
+            t("split reductions"),
+            stats.split_reductions
         );
         for (i, s) in plan.stages.iter().enumerate() {
             let choices = s.candidates(g);
             println!(
-                "  {i}  {}  {:?} → {}  default {}  candidates {}",
+                "  {i}  {}  {:?} → {}  {} {}  {} {}",
                 s.kind,
                 s.inputs,
                 s.output,
+                t("default"),
                 choices[0].label(),
+                t("candidates"),
                 choices.len()
             );
         }
-        println!("All candidates passed WGSL validation and code generation for all five targets");
+        println!(
+            "{}",
+            t("All candidates passed WGSL validation and code generation for all five targets")
+        );
     }
     Ok(())
 }
@@ -260,7 +283,9 @@ fn benchmark(
     export: ExportOptions,
     skip_cpu: bool,
     as_json: bool,
+    lang: Language,
 ) -> Result<()> {
+    let t = |key| lang.text(key);
     let targets = export.for_benchmark(out.as_deref())?;
     let (shapes, mut data) = tensor_data(args.data.as_deref())?;
     let g = compile(source, &shapes)?;
@@ -298,18 +323,25 @@ fn benchmark(
             gpu.name,
             gpu.backend,
             gpu.timer(),
-            if opt.verify { " · CPU verified" } else { "" }
+            if opt.verify {
+                format!(" · {}", t("CPU verified"))
+            } else {
+                String::new()
+            }
         );
         for (i, r) in session.reports().iter().enumerate() {
             eprintln!("  {i}  {}  {}  ({})", r.kind, r.selected, r.source);
             for t in &r.trials {
                 eprintln!(
-                    "     {:<18} {:>10.3} µs  max absolute error {:.3e}",
-                    t.name, t.timing.median_us, t.max_abs_error
+                    "     {:<18} {:>10.3} µs  {} {:.3e}",
+                    t.name,
+                    t.timing.median_us,
+                    lang.text("max absolute error"),
+                    t.max_abs_error
                 );
             }
             for rejected in &r.rejected {
-                eprintln!("     Rejected {rejected}");
+                eprintln!("     {} {rejected}", t("Rejected"));
             }
         }
     }
@@ -317,13 +349,14 @@ fn benchmark(
     if !as_json {
         for trial in &session.comparison().trials {
             eprintln!(
-                "  Full graph  {:<22} {:.3} µs",
+                "  {}  {:<22} {:.3} µs",
+                t("Full graph"),
                 trial.profiles.join("/"),
                 trial.timing.median_us
             );
         }
         for rejected in &session.comparison().rejected {
-            eprintln!("  Rejected {rejected}");
+            eprintln!("  {} {rejected}", t("Rejected"));
         }
     }
     if as_json {
@@ -336,23 +369,36 @@ fn benchmark(
         );
     } else {
         println!(
-            "Full graph median {:.3} µs  range {:.3}–{:.3} µs  {} samples × {} iterations",
-            stats.median_us, stats.min_us, stats.max_us, stats.samples, stats.batch
+            "{} {:.3} µs  {} {:.3}–{:.3} µs  {} {} × {} {}",
+            t("Full graph median"),
+            stats.median_us,
+            t("range"),
+            stats.min_us,
+            stats.max_us,
+            stats.samples,
+            t("samples"),
+            stats.batch,
+            t("iterations")
         );
         println!(
-            "Preparation {:.3} ms  execution with readback {:.3} ms",
-            prepare_ms, run_ms
+            "{} {:.3} ms  {} {:.3} ms",
+            t("Preparation"),
+            prepare_ms,
+            t("execution with readback"),
+            run_ms
         );
     }
     Ok(())
 }
 
 fn main() -> Result<()> {
-    match Cli::parse().command {
+    let Cli { lang, command } = cli::locale::parse();
+    let t = |key| lang.text(key);
+    match command {
         #[cfg(feature = "native")]
-        Command::Render(args) => args.execute(Kind::Render),
+        Command::Render(args) => args.execute(Kind::Render, lang),
         #[cfg(feature = "native")]
-        Command::Scene(args) => args.execute(Kind::Scene),
+        Command::Scene(args) => args.execute(Kind::Scene, lang),
         #[cfg(feature = "native")]
         Command::View {
             files,
@@ -362,12 +408,12 @@ fn main() -> Result<()> {
             time,
         } => {
             let size = size.unwrap_or([1920, 1152]);
-            view::write(&files, &out, size, time, aa.samples(size))
+            view::write(&files, &out, size, time, aa.samples(size), lang)
         }
         #[cfg(feature = "native")]
-        Command::Eval { source, run } => run.execute(None, Some(source)),
+        Command::Eval { source, run } => run.execute(None, Some(source), lang),
         #[cfg(feature = "native")]
-        Command::Run { file, run } => run.execute(Some(file), None),
+        Command::Run { file, run } => run.execute(Some(file), None, lang),
         #[cfg(feature = "native")]
         Command::Bench {
             file,
@@ -376,7 +422,7 @@ fn main() -> Result<()> {
             export,
             skip_cpu,
             json,
-        } => benchmark(&load(file)?, args, out, export, skip_cpu, json),
+        } => benchmark(&load(file)?, args, out, export, skip_cpu, json, lang),
         Command::Check {
             file,
             source,
@@ -399,15 +445,23 @@ fn main() -> Result<()> {
                         );
                     } else {
                         println!(
-                            "{w}×{h} · {samples} samples/pixel · draws {} · triangles {} · textures {} · lights {} · depth test {}",
+                            "{w}×{h} · {samples} {} · {} {} · {} {} · {} {} · {} {} · {} {}",
+                            t("samples/pixel"),
+                            t("draws"),
                             info.draws,
+                            t("triangles"),
                             info.triangles,
+                            t("textures"),
                             info.textures,
+                            t("lights"),
                             info.lights,
-                            if info.depth { "enabled" } else { "disabled" }
+                            t("depth test"),
+                            t(if info.depth { "enabled" } else { "disabled" })
                         );
                         println!(
-                            "Compiled vertex/fragment pairs for all five targets · pairs {}",
+                            "{} · {} {}",
+                            t("Compiled vertex/fragment pairs for all five targets"),
+                            t("pairs"),
                             info.shader_pairs
                         );
                     }
@@ -429,21 +483,33 @@ fn main() -> Result<()> {
                     } else {
                         let names = pic.inputs();
                         println!(
-                            "Output {w}×{h} RGBA8 · {samples} samples/pixel · 1 draw per frame · inputs {}  {}",
+                            "{} {w}×{h} RGBA8 · {samples} {} · {} · {} {}  {}",
+                            t("Output"),
+                            t("samples/pixel"),
+                            t("1 draw per frame"),
+                            t("inputs"),
                             names.len(),
                             names.join(", ")
                         );
                         println!(
-                            "Constant and identity folds {} · common expressions {} · removed nodes {}",
-                            stats.folded, stats.common, stats.dead
+                            "{} {} · {} {} · {} {}",
+                            t("Constant and identity folds"),
+                            stats.folded,
+                            t("common expressions"),
+                            stats.common,
+                            t("removed nodes"),
+                            stats.dead
                         );
                         println!(
-                            "Vertex and fragment shaders passed WGSL validation and code generation for all five targets"
+                            "{}",
+                            t(
+                                "Vertex and fragment shaders passed WGSL validation and code generation for all five targets"
+                            )
                         );
                     }
                     Ok(())
                 }
-                Program::Compute(g) => check(&plan(&g)?, json),
+                Program::Compute(g) => check(&plan(&g)?, json, lang),
             }
         }
         Command::Compile {
@@ -458,8 +524,10 @@ fn main() -> Result<()> {
             let program = source.load(&file, data.as_deref())?;
             let manifest = export.config(&targets, variants).write(&program, &out)?;
             println!(
-                "Compiled {} · targets {} · {}",
+                "{} {} · {} {} · {}",
+                t("Compiled"),
                 manifest["kind"].as_str().unwrap(),
+                t("targets"),
                 targets.len(),
                 out.join("manifest.json").display()
             );
@@ -470,10 +538,17 @@ fn main() -> Result<()> {
             #[cfg(target_os = "macos")]
             if matches!(backend, Backend::Opengl) {
                 let runtime = Runtime::open(Device::Opengl)?;
-                println!("{} · {} · graphics only", runtime.device(), runtime.timer());
                 println!(
-                    "Render target limit {} per axis",
-                    runtime.max_render_dimension()
+                    "{} · {} · {}",
+                    runtime.device(),
+                    runtime.timer(),
+                    t("graphics only")
+                );
+                println!(
+                    "{} {} {}",
+                    t("Render target limit"),
+                    runtime.max_render_dimension(),
+                    t("per axis")
                 );
                 return Ok(());
             }
@@ -481,8 +556,11 @@ fn main() -> Result<()> {
             println!("{} · {} · {}", gpu.name, gpu.backend, gpu.timer());
             let limits = gpu.device().limits();
             println!(
-                "2D texture limit {} per axis · readback buffer limit {} MiB",
+                "{} {} {} · {} {} MiB",
+                t("2D texture limit"),
                 limits.max_texture_dimension_2d,
+                t("per axis"),
+                t("readback buffer limit"),
                 limits.max_buffer_size >> 20
             );
             Ok(())

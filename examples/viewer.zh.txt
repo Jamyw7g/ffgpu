@@ -1,0 +1,92 @@
+Simplified Chinese	简体中文
+FFGPU · 3D Scenes	FFGPU · 3D 场景
+3D Scenes	3D 场景
+Choose a scene	选择场景
+3D viewport	3D 视窗
+Scene preview	场景预览
+Display mode	显示模式
+Color	颜色
+Depth	深度
+Ink	线稿
+Play	播放
+Pause	暂停
+Reset	重置
+Save PNG	保存 PNG
+Triangles	三角形
+Draws	绘制次数
+Lights	光源
+Copy code	复制代码
+Copied	已复制
+Selected	已选中
+AA off	抗锯齿关
+Toggle supersampling to compare edges	切换超采样，比较边缘效果
+Supersampling in the saved preview	离线预览使用的超采样
+Showing a pre-rendered frame. Enable WebGPU to move the camera.	正在显示预渲染图像。启用 WebGPU 后可移动相机。
+Preview	预览
+Live WebGPU	WebGPU 实时渲染
+Nearer surfaces are lighter. Black marks the untouched background. Transparent surfaces normally keep the depth behind them.	越近的表面越亮，黑色表示未被覆盖的背景。透明表面通常保留后方物体的深度。
+ink.ff outlines the scene directly on the GPU. Drag to orbit. Double-click to reset.	ink.ff 直接在 GPU 上为场景描边。拖动旋转视角，双击重置。
+Drag or use the arrow keys to orbit the orthographic camera. Double-click to reset.	拖动或按方向键旋转正交相机，双击重置。
+Drag to orbit, scroll to zoom or use the arrow keys. Double-click to reset.	拖动或按方向键旋转，滚动缩放，双击重置。
+Rendering stopped.	渲染已停止。
+Loading	加载中
+Creating render pipelines on this device.	正在本机创建渲染管线。
+Could not start live rendering.	无法启动实时渲染。
+Save failed.	保存失败。
+Device disconnected. Refresh the page to retry.	设备已断开。刷新页面重试。
+No WebGPU adapter found	未找到 WebGPU 适配器
+Still Life	静物
+GLB · Mixed materials and three lights	GLB · 混合材质与三盏灯
+Tide	潮汐
+Displacement and interpolation	位移与插值
+Glazed Tiles	釉面砖
+glTF · Five texture channels	glTF · 五个纹理通道
+Paper Boat	纸船
+OBJ · Materials and mesh reuse	OBJ · 材质与网格复用
+Light Trails	光轨
+Custom projection and sampling	自定义投影与采样
+Layers	图层
+Blending and depth testing	混合与深度测试
+FFGPU · Image Lab	FFGPU · 图像实验室
+Image Lab	图像实验室
+Open image	打开图片
+Reset image	还原图片
+Rendered image	渲染结果
+Original	原图
+Original image percentage	原图占比
+Drag the divider to compare images	拖动分隔线对比图片
+Full view	查看全图
+Compare	对比
+Effects	效果
+View source	查看源码
+Lake at Sunset	落日湖景
+Glass Sphere	玻璃球
+Sampling and refraction	采样与折射
+Duotone	双色调
+Luminance mapping	亮度映射
+Monochrome	黑白
+Grayscale	灰度
+Edge detection	边缘检测
+Circle Crop	圆形裁剪
+Alpha mask	透明度蒙版
+Offline	离线预览
+The preview is center-cropped to 16:9. Your file stays on this device. Use the CLI to export at full size.	预览按 16:9 居中裁剪，图片仅在本机处理。请用命令行导出原始尺寸。
+Choose a PNG, JPEG or WebP image.	请选择 PNG、JPEG 或 WebP 图片。
+Could not open the image.	无法打开图片。
+Could not export the PNG.	无法导出 PNG。
+Showing pre-rendered images. To use your own images, open this page in a browser with WebGPU enabled.	正在显示预渲染图像。请在支持并启用了 WebGPU 的浏览器中打开此页面，以便使用自己的图片。
+FFGPU · WebGPU package viewer	FFGPU · WebGPU 预览
+Exported scenes	导出的场景
+Still life	静物
+Waves	波浪
+Triangle	三角形
+Live rendering from exported WGSL	用导出的 WGSL 实时渲染
+Loading the scene package…	正在加载场景包…
+Serve the project root on localhost and check that the package includes WebGPU.	请从项目根目录启动本地服务器，并检查导出包是否包含 WebGPU。
+Choose a directory directly under out/	请选择 out/ 下的一级子目录
+No WebGPU adapter available	没有可用的 WebGPU 适配器
+Device lost. Reload the page.	设备连接已断开，请刷新页面。
+draw	次绘制
+draws	次绘制
+triangle	个三角形
+triangles	个三角形

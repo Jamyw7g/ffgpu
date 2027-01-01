@@ -1,4 +1,5 @@
 //! A standalone viewer. Generating it needs neither Node nor an available graphics device.
+use super::Language;
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD, write::EncoderWriter};
 use ffgpu::{
@@ -132,7 +133,14 @@ fn inline(out: &mut impl Write, value: &Value) -> Result<()> {
     Ok(())
 }
 
-pub fn write(files: &[PathBuf], out: &Path, size: [u32; 2], time: f32, samples: u32) -> Result<()> {
+pub fn write(
+    files: &[PathBuf],
+    out: &Path,
+    size: [u32; 2],
+    time: f32,
+    samples: u32,
+    lang: Language,
+) -> Result<()> {
     let [width, height] = size;
     ensure!(
         out.extension()
@@ -149,7 +157,24 @@ pub fn write(files: &[PathBuf], out: &Path, size: [u32; 2], time: f32, samples: 
         }
     }
     let effect = Picture::compile(INK, width, height)?;
+    let labels =
+        serde_json::to_string(include_str!("../examples/viewer.zh.txt"))?.replace('<', "\\u003c");
+    let locale = if lang == Language::Zh {
+        "zh-Hans"
+    } else {
+        "en"
+    };
     let template = TEMPLATE
+        .replacen(
+            r#"<html lang="en">"#,
+            &format!(r#"<html lang="{locale}">"#),
+            1,
+        )
+        .replace(
+            "/*VIEWER_LANGUAGE*/",
+            include_str!("../examples/viewer.mjs"),
+        )
+        .replace("/*VIEWER_LABELS*/\"\"", &labels)
         .replace("/*SCENE_RUNTIME*/", include_str!("../runtime/scene.mjs"))
         .replace("/*RENDER_RUNTIME*/", include_str!("../runtime/render.mjs"));
     let (head, tail) = template
@@ -185,7 +210,9 @@ pub fn write(files: &[PathBuf], out: &Path, size: [u32; 2], time: f32, samples: 
     }
     tmp.persist(out)?;
     println!(
-        "Created WebGPU preview · scenes {} · {}",
+        "{} · {} {} · {}",
+        lang.text("Created WebGPU preview"),
+        lang.text("scenes"),
         files.len(),
         out.display()
     );

@@ -1,0 +1,52 @@
+Output	输出
+dispatches	调度次数
+buffers	缓冲区数量
+bytes	字节数
+Constant and identity folds	常量与恒等式折叠
+common expressions	公共表达式
+removed nodes	已移除节点
+split reductions	分段归约
+default	默认
+candidates	候选方案数
+All candidates passed WGSL validation and code generation for all five targets	所有候选方案都已通过 WGSL 校验，并已为五个目标生成代码
+CPU verified	已通过 CPU 校验
+max absolute error	最大绝对误差
+Rejected	已排除
+Full graph	整图
+Full graph median	整图耗时中位数
+range	范围
+samples	次采样
+iterations	次迭代
+Preparation	准备耗时
+execution with readback	含回读的执行耗时
+samples/pixel	次采样/像素
+draws	绘制次数
+triangles	三角形数
+textures	纹理数
+lights	光源数
+depth test	深度测试
+enabled	启用
+disabled	关闭
+Compiled vertex/fragment pairs for all five targets	已为五个目标编译顶点和片元着色器
+pairs	着色器对数
+1 draw per frame	每帧绘制 1 次
+inputs	输入数量
+Vertex and fragment shaders passed WGSL validation and code generation for all five targets	顶点和片元着色器已通过 WGSL 校验，并已为五个目标生成代码
+Compiled	编译完成
+targets	目标数量
+graphics only	仅图形
+Render target limit	渲染目标尺寸上限
+per axis	像素/轴
+2D texture limit	二维纹理尺寸上限
+readback buffer limit	回读缓冲区上限
+Median	耗时中位数
+CPU check passed	已通过 CPU 校验
+max channel error	最大通道误差
+pixels	像素数
+color mismatches	颜色差异像素数
+depth mismatches	深度差异像素数
+mean channel error	平均通道误差
+Wrote	已写入
+spp	次采样/像素
+Created WebGPU preview	已生成 WebGPU 预览
+scenes	场景数

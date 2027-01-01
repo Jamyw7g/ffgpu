@@ -5,7 +5,7 @@ home FFGPU 主页
 documentation 文档
 try 在线试写
 compatibility 后端兼容性
-alternate English
+language 简体中文
 intro 跨平台 GPU 编程语言
 first 一门语言，
 second 五个 GPU 后端。

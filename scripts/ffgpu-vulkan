@@ -8,10 +8,18 @@ if [ -f "$runtime/lib/libvulkan.dylib" ] && [ -f "$runtime/lib/libMoltenVK.dylib
     export VK_DRIVER_FILES="$runtime/etc/vulkan/icd.d/MoltenVK_icd.json"
     export MVK_CONFIG_LOG_LEVEL="${MVK_CONFIG_LOG_LEVEL:-1}"
 fi
+# The global language option can precede the command. Select Vulkan in
+# either argument order, then let the CLI validate the language itself.
+language=
+case "${1:-}" in
+    --lang) if [ "$#" -ge 2 ]; then language="--lang=$2"; shift 2; fi ;;
+    --lang=*) language=$1; shift ;;
+esac
 case "${1:-}" in
     compiled) shift; exec "$root/target/compiled-vulkan" "$@" ;;
     native) shift; exec "$root/target/ffgpu-native" vulkan "$@" ;;
     info) shift; set -- info --backend vulkan "$@" ;;
     scene|render|eval|run|bench) program=$1; shift; set -- "$program" --device vulkan "$@" ;;
 esac
+if [ -n "$language" ]; then set -- "$language" "$@"; fi
 exec "$root/target/release/ffgpu" "$@"

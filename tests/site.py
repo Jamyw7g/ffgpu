@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "out/site"
+BASE = "https://jamyw7g.github.io/ffgpu/"
 
 
 class Page(HTMLParser):
@@ -19,11 +20,28 @@ class Page(HTMLParser):
         self.urls = []
         self.data = {}
         self.script = ""
+        self.lang = self.canonical = self.text_key = ""
+        self.alternates = {}
+        self.labels = []
+        self.switch = {}
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "html":
+            self.lang = attrs["lang"]
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs["href"]
+        if tag == "link" and attrs.get("rel") == "alternate":
+            self.alternates[attrs["hreflang"]] = attrs["href"]
+        if tag == "a" and attrs.get("class") == "locale":
+            self.switch = attrs
+        if "data-msg" in attrs:
+            self.text_key = attrs["data-msg"]
+        for key, value in attrs.items():
+            if key.startswith("data-msg-"):
+                self.labels.append((value, attrs[key.removeprefix("data-msg-")]))
         if "id" in attrs:
             assert attrs["id"] not in self.ids, ("duplicate id", attrs["id"])
             self.ids.add(attrs["id"])
@@ -40,24 +58,48 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "script":
             self.script = ""
+        if tag == "span":
+            self.text_key = ""
 
     def handle_data(self, data):
         if self.script:
             self.data[self.script] = json.loads(data)
+        if self.text_key:
+            self.labels.append((self.text_key, data))
 
 
 def main():
     assert (SITE / ".nojekyll").is_file()
-    reader = Page(SITE / "docs.html").data
+    manual = Page(SITE / "docs.html")
+    assert manual.lang == "en"
+    reader = manual.data
     chapters = reader["book"]["pages"]
     assert len(chapters) == 22
+    for name in (name for group in reader["book"]["groups"].values() for name in group):
+        for language in ("en", "zh"):
+            page = chapters[language + "/" + name]
+            assert page["headings"] and page["headings"][0]["level"] == 1
+            assert ('href="#' + ("zh" if language == "en" else "en") + "/") not in page["html"]
     for entry in reader["assets"].values():
         if "url" in entry:
             assert (SITE / entry["url"]).stat().st_size == entry["size"]
-    pages = [Page(SITE / name) for name in ("index.html", "en.html")]
+    pages = [Page(SITE / name) for name in ("index.html", "zh.html")]
+    assert (SITE / "en.html").read_bytes() == (SITE / "index.html").read_bytes()
+    assert pages[0].data == pages[1].data
+    ui = pages[0].data["data"]["ui"]
+    assert ui["en"].keys() == ui["zh"].keys()
+    assert [page.lang for page in pages] == ["en", "zh-Hans"]
     revisions = [url.query for page in pages for url in page.urls if url.path in ("style.css", "home.mjs")]
     assert len(revisions) == 4 and len(set(revisions)) == 1 and revisions[0].startswith("v=")
-    for page in pages:
+    for page, language, other in zip(pages, ("en", "zh"), ("zh-Hans", "en")):
+        assert page.alternates == {"en": BASE, "zh-Hans": BASE + "zh.html", "x-default": BASE}
+        assert page.canonical == page.alternates[page.lang]
+        assert page.switch["lang"] == page.switch["hreflang"] == other
+        assert page.switch["href"] == ("zh.html" if language == "en" else "./")
+        assert ui[language]["alternate"] == reader["book"]["ui"][other.split("-")[0]]["locale"]
+        assert {"alternate", "first", "run", "compile", "source", "studioAlt"} <= dict(page.labels).keys()
+        for key, value in page.labels:
+            assert value and value == ui[language][key], (language, key, value)
         for url in page.urls:
             if url.path:
                 assert not url.path.startswith("/")
@@ -66,6 +108,7 @@ def main():
                 continue
             if url.path == "docs.html":
                 lang, name, *rest = url.fragment.split("/")
+                assert lang == language, url
                 chapter = chapters[lang + "/" + name]
                 if rest:
                     assert rest[0] in {heading["id"] for heading in chapter["headings"]}, url

@@ -1,81 +1,98 @@
-# FFGPU 0.3.2 文档
+# FFGPU 0.3.2 documentation
 
-**简体中文** · [English](README.en.md) · [项目主页](https://jamyw7g.github.io/ffgpu/) · [在线手册](https://jamyw7g.github.io/ffgpu/docs.html#zh/home) · [语言手册](language.md) · [后端兼容性](compatibility.md)
+**English** · [简体中文](README.zh.md) · [Website](https://jamyw7g.github.io/ffgpu/) · [Online manual](https://jamyw7g.github.io/ffgpu/docs.html#en/home) · [Language reference](language.md) · [Backend compatibility](compatibility.md)
 
-用 `.ff` 写张量算子、图片处理或 3D 场景。应用可以直接调用运行时拿到结果，也可以在构建时生成着色器和调用代码，交给自己的 GPU 管线执行。
+Write tensor operations, image filters and 3D scenes in `.ff`. Run them directly or generate shaders and host code at build time for your own GPU pipeline.
 
-## 从哪里开始
+The website, manual and repository open in English. Use the language link at the top of any page to switch to Simplified Chinese. Bookmark the [Chinese homepage](https://jamyw7g.github.io/ffgpu/zh.html) or the [Chinese manual](https://jamyw7g.github.io/ffgpu/docs.html#zh/home) to open it directly.
 
-| 目标 | 入口 | 读完可以做什么 |
+## Where to start
+
+| Goal | Guide | What you can do |
 |---|---|---|
-| 写第一个程序 | [语言手册](language.md) | 掌握语法、类型、形状、内置函数和错误提示 |
-| 确认设备和驱动 | [后端兼容性](compatibility.md) | 区分已实测、仅验证编译和有条件支持的组合 |
-| 获取数值或像素 | [跨平台直接调用](integration.md) | 在 C、C++、Rust 或浏览器中准备和复用任务 |
-| 使用已有 GPU 设备 | [生成原生代码](native-code.md) | 使用四种 C++17 头文件或 WebGPU 模块 |
-| 自行加载着色器 | [后端接入细节](backends.md) | 根据清单创建管线、绑定资源、处理同步和绘制 |
+| Write your first program | [Language reference](language.md) | Learn syntax, types, shapes, built-ins and diagnostics |
+| Check a device or driver | [Backend compatibility](compatibility.md) | Distinguish runtime tests, compile-only checks and current limits |
+| Get values or pixels | [Cross-platform API](integration.md) | Prepare and reuse jobs in C, C++, Rust or a browser |
+| Use an existing GPU device | [Native code generation](native-code.md) | Use four C++17 headers or a WebGPU module |
+| Load shaders yourself | [Backend integration](backends.md) | Build pipelines from a manifest, bind resources, synchronize and draw |
 
-## 同一程序，两种用法
+## Two ways to use one program
 
-从项目或原生二进制包的根目录开始。源码版先执行 `cargo build --release --locked`。纯编译版提供 `check` 和 `compile`。浏览器使用 [WebAssembly SDK](integration.md#webgpu)。
+Start in the project or native binary bundle root. From source, run `cargo build --release --locked` first. Compiler-only builds provide `check` and `compile`. For the browser use the [WebAssembly SDK](integration.md#webgpu).
 
-打开 [affine.ff](../examples/affine.ff)。第一行声明输入，第二行给出结果。
+Open [affine.ff](../examples/affine.ff). The first line declares an input. The second yields the result.
 
 ```ff
 x = input(5)
 relu(x * 2 + 1)
 ```
 
-**直接调用**时，运行时选设备、准备管线并计算。[affine.json](../examples/affine.json) 中的五个数应得到 `[0, 0, 1, 5, 11]`。PowerShell 中用单引号包住 `@examples/affine.json`。
+**Run directly** to let the runtime select a device, prepare the pipeline and compute. The five numbers in [affine.json](../examples/affine.json) should produce `[0, 0, 1, 5, 11]`. In PowerShell put single quotes around `@examples/affine.json`.
 
 ```sh
 target/release/ffgpu run examples/affine.ff --data @examples/affine.json
 ```
 
-**原生编译**时，构建机无需 GPU。`manifest.json` 记录资源布局和入口。应用可以直接用生成的头文件或 `program.mjs`。用 `-t metal` 等选项指定目标，单独导出 WebGPU 时省略 `--cpp affine`。
+**Compile for a native app** on a build machine without a GPU. The generated `manifest.json` records resource layouts and entry points. Use the headers or `program.mjs` directly. Select one platform with an option such as `-t metal`. For WebGPU alone, omit `--cpp affine`.
 
 ```sh
 target/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine
 ```
 
-| 平台 | 着色器或二进制 | 调用示例 |
+| Platform | Shader or binary | Host example |
 |---|---|---|
 | Metal | MSL | [Objective-C++](native-code.md#metal) |
 | OpenGL | GLSL | [C++](native-code.md#opengl) |
 | Vulkan | SPIR-V | [C++](native-code.md#vulkan) |
-| D3D12 | HLSL，DXC 可生成 DXIL | [C++](native-code.md#d3d12) |
+| D3D12 | HLSL, optional DXIL via DXC | [C++](native-code.md#d3d12) |
 | WebGPU | WGSL | [JavaScript](native-code.md#webgpu) |
 
-## 按任务深入
+## Explore by task
 
-- **张量算子** · [形状与算子速查](language.md#张量算子) · [矩阵乘法](../examples/linear.ff) · [注意力](../examples/attention.ff) · [预测](../examples/predict.ff)
-- **图片渲染** · [坐标、颜色和采样](rendering.md) · [渐变](../examples/gradient.ff) · [玻璃球](../examples/lens.ff) · [图层](../examples/layers.ff)
-- **3D 渲染** · [模型、材质与光照](scene.md) · [顶点和片元](scene.md#自定义顶点与片元) · [深度](../examples/depth.ff) · [抗锯齿](scene.md#尺寸与抗锯齿)
-- **性能** · [自动调优与缓存](performance.md) · [与手写 Metal 的对照](backends.md#metal-内核性能实测)
-- **验证** · [示例集结果](compatibility.md#示例集实测与复现) · [测试与复现](validation.md) · [项目概览](../README.md)
+- **Compute** · [Shapes and operators](language.md#tensor-operations) · [Matrix multiplication](../examples/linear.ff) · [Attention](../examples/attention.ff) · [Prediction](../examples/predict.ff)
+- **Images** · [Coordinates, color and sampling](rendering.md) · [Gradient](../examples/gradient.ff) · [Glass sphere](../examples/lens.ff) · [Layers](../examples/layers.ff)
+- **3D** · [Models, materials and lights](scene.md) · [Vertex and fragment shaders](scene.md#custom-vertex-and-fragment-shaders) · [Depth](../examples/depth.ff) · [Antialiasing](scene.md#dimensions-and-antialiasing)
+- **Performance** · [Tuning and caching](performance.md) · [Comparison with handwritten Metal](backends.md#metal-kernel-measurements)
+- **Validation** · [Example suite results](compatibility.md#example-suite-and-reproduction) · [Tests and reproduction](validation.md) · [Project overview](../README.md)
 
-从源码目录运行以下命令，检查两种语言的代码块、站内链接和每一段完整 `.ff` 示例的五目标编译。
+Run this command from the source tree to check code blocks across both languages, local links and five-target compilation of every complete `.ff` example.
 
 ```sh
 python3 tests/documentation.py --cli target/release/ffgpu
 ```
 
-加 `--device cpu` 可运行代码片段。使用完整运行库时，可加 `--device metal`、`--device vulkan`、`--device opengl` 或 `--device d3d`，在指定设备上对照 CPU。macOS 的 OpenGL 会单独列出跳过的算子。
+Append `--device cpu` to run the snippets with the CPU reference implementation. With a full runtime build, use `--device metal`, `--device vulkan`, `--device opengl` or `--device d3d` to compare against CPU on the requested device. On macOS OpenGL, the test reports skipped compute examples separately.
 
-## 离线阅读
+## Language settings
 
-打开文档包内的 `index.html` 即可离线查阅两种语言的全部章节、图例和示例源码。按 `/` 搜索，切换语言时保留当前小节。外部规范链接需要网络。运行示例请使用源码包或相应平台的运行包。
+English is the default for the website, manual and CLI. After building, run these commands from the project root. Use `--lang zh` for Simplified Chinese help and summaries or `--lang en` for English. The setting applies to one invocation and works with both the full CLI and the compiler-only build.
 
-从完整源码仓库生成文档只需要 Python 3 和 Cargo，首次构建时 Cargo 会获取单独锁定的 Markdown 渲染依赖。中文和英文入口分别是 `out/ffgpu-0.3.2-docs.html` 和 `out/ffgpu-0.3.2-docs.en.html`，两者都可以切换语言。`out/ffgpu-0.3.2-docs.zip` 包含双语阅读器和原始 Markdown 文件。
+```sh
+target/release/ffgpu --help
+target/release/ffgpu --lang zh --help
+target/release/ffgpu compile --lang zh --help
+target/release/ffgpu --lang zh check examples/affine.ff
+```
+
+The `.ff` syntax, commands, options, JSON fields and generated native code stay the same. Compiler and driver diagnostics retain their original wording for troubleshooting. A 3D preview built with `ffgpu --lang zh view` opens in Chinese. Switch languages at the top of an image or 3D preview, or append `#zh` or `#en` to its URL.
+
+In the repository, Markdown files without a language suffix are in English. The corresponding `.zh.md` files are in Simplified Chinese. Both editions share the same examples. Run `python3 tests/documentation.py` to check code blocks, section order and links.
+
+## Reading offline
+
+Open `index.html` in the docs bundle for offline access to both languages, figures and example sources. Press `/` to search. The language switch keeps your current section. External specifications require a network connection. Use a source or platform package to run examples.
+
+To rebuild from the full source tree, use Python 3 and Cargo. The first build fetches the separately pinned Markdown renderer. Open `out/ffgpu-0.3.2-docs.html` for English or `out/ffgpu-0.3.2-docs.zh.html` for Simplified Chinese. Both include the language switch. The previous `.en.html` entry point still opens in English. `out/ffgpu-0.3.2-docs.zip` includes the bilingual reader and original Markdown files.
 
 ```sh
 python3 scripts/build-docs
 ```
 
-## 项目主页与发布检查
+## Project website and publication checks
 
-[在线试写](https://jamyw7g.github.io/ffgpu/#playground)在浏览器内编译，支持五种目标。选择算子、2D 图片或 3D 场景后可以修改源码。点击运行会使用本机 WebGPU，点击编译会生成所选平台的代码。下载的 ZIP 包含清单、着色器和调用文件。页面不会把编辑器里的代码上传到服务器。
+The [playground](https://jamyw7g.github.io/ffgpu/#playground) compiles for five targets inside the browser. Edit a compute, 2D or 3D sample. Run uses the local WebGPU device. Compile generates code for the selected backend. The ZIP includes the manifest, shaders and host files. When you switch languages in the same tab, the editor keeps your drafts, selected sample, backend and compiled files in memory. Copy edits you want to keep before reloading.
 
-从源码构建主页需要 Python 3、Rust、WebAssembly 目标和 Rust 随附的许可文件。测试下载包还需要 Node.js 18 或更高版本。以下命令用同一份源码生成两个语言版本、在线手册和浏览器编译器。
+The website build requires Python 3, Rust, the WebAssembly target and the license files distributed with Rust. Testing downloads also requires Node.js 18 or later. Build both languages, the hosted reader and the browser compiler from one source tree.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -84,9 +101,9 @@ python3 tests/site.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory out/site
 ```
 
-在浏览器里打开 [本地主页](http://127.0.0.1:8000/)。GitHub Pages 从 `gh-pages` 分支根目录发布，只需把 `out/site/` 的内容放入这个分支，保留空文件 `.nojekyll`。源代码和构建脚本保留在 `main`。更新源码后需要重新构建和发布主页。
+Open the [local website](http://127.0.0.1:8000/). GitHub Pages serves the root of `gh-pages`. Publish only the contents of `out/site/` to that branch, including the empty `.nojekyll` file. Keep source and build scripts on `main`. Rebuild and publish the site after source changes.
 
-分发 Rust 编译产物时，用 `python3 scripts/cargo-public build --locked --release` 重新映射本机路径。网站构建会自动扫描输出。提交前可检查 Git 暂存区，也可直接检查目录和 ZIP。扫描覆盖常见凭据、本机标识、路径和 PNG 元数据，仍需人工复核发布范围及提交邮箱。
+Use `python3 scripts/cargo-public build --locked --release` to remap local paths when distributing Rust binaries. The website build scans its output. Check the Git index before committing or scan a directory or ZIP directly. The checker covers common credentials, local identifiers, paths and PNG metadata. Review the files and commit email as well.
 
 ```sh
 python3 scripts/check-privacy --staged

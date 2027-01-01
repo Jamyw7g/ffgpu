@@ -44,7 +44,7 @@ svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width:
 .eyebrow i { width: 22px; height: 3px; background: #e9613b }
 h1 { margin: 21px 0 22px; font-size: clamp(40px, 4.85vw, 67px); line-height: 1.15; letter-spacing: -.06em; font-weight: 800 }
 h1:lang(en) { font-size: clamp(42px, 5.25vw, 72px); line-height: 1.04; letter-spacing: -.064em }
-h1 span { color: var(--green); white-space: nowrap }
+h1 > span:last-child { color: var(--green); white-space: nowrap }
 p { color: var(--muted); line-height: 1.7 }
 .pitch p { font-size: clamp(16px, 1.35vw, 19px); max-width: 25em; line-height: 1.75; text-wrap: pretty }
 .pitch p:lang(en) { line-height: 1.62 }

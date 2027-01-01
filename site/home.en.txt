@@ -5,7 +5,7 @@ home FFGPU home
 documentation Docs
 try Playground
 compatibility Compatibility
-alternate 中文
+language English
 intro Portable GPU language
 first One language.
 second Five backends.

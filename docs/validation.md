@@ -1,26 +1,26 @@
-# 测试与复现
+# Validation and reproduction
 
-**简体中文** · [English](validation.en.md) · [文档目录](README.md) · [语言手册](language.md) · [后端兼容性](compatibility.md)
+**English** · [简体中文](validation.zh.md) · [Contents](README.md) · [Language reference](language.md) · [Backend compatibility](compatibility.md)
 
-在仓库根目录执行。依赖由 `Cargo.lock` 固定。运行普通测试不需要 GPU，硬件和外部编译器测试通过 `--ignored` 显式启动。
+Run commands in the repository root. `Cargo.lock` pins dependencies. Ordinary tests run without a GPU. Start hardware and external compiler tests explicitly with `--ignored`.
 
-[示例集实测](compatibility.md#示例集实测与复现)覆盖 29 个不同源文件。下文的测试用例另行计数。
+The [example suite](compatibility.md#example-suite-and-reproduction) covers 29 distinct source files. Its test counts are separate from the fixtures below.
 
-## 0.3.2 双入口验证
+## 0.3.2 validation of both paths
 
-在 Apple M4 Pro 上，先把同一份源码交给 `Runtime`，再用离线编译器生成独立包交给原生程序。两次运行分别对照 CPU 参考实现。下方的 0.3.1 表格保留旧版单采样结果。
+On Apple M4 Pro the tests ran the same source via `Runtime` and then in native hosts using standalone exports from the offline compiler. Both paths were compared to CPU references. The 0.3.1 tables below preserve earlier single-sample results.
 
-| 内容 | 本轮检查 |
+| Area | Checks |
 |---|---|
-| 公共前端 | 默认和全部特性各通过 36 项常规测试，关闭默认特性通过 14 项。文件和内存编译产物逐字节比对，覆盖算子、图片、模型、贴图、材质、自定义着色器和五种目标 |
-| 直接调用 | C、C++、Rust 验证输入更新、运行、滤镜和错误处理。Metal 与 Vulkan 可运行三类程序。macOS OpenGL 4.1 可运行图片和 3D，查询报告单边上限 16,384 |
-| 独立编译 | 关闭 `native` 的 CLI 和动态库可以在不创建设备的情况下编译五个目标。编译器动态库导出 10 个 C 函数。WASM 前端无外部导入，内存资源通过五目标检查 |
-| 生成的原生调用 | Metal 与 Vulkan 头文件独立运行 `affine.ff` 得到 `0 0 1 5 11`。OpenGL 生成 640×360 渐变。Metal 验证了两阶段矩阵与 softmax、纹理直连、场景颜色及深度。D3D12 的 C++ 宿主通过交叉链接 |
-| 原生宿主 | 11 组算子、20 组图片、14 组场景使用导出文件对照 CPU。Metal、Vulkan 和 Dawn WebGPU 覆盖三类。OpenGL 4.1 覆盖图形，OpenGL 4.3 计算着色器经过离线校验 |
-| JavaScript | Node.js 和 Dawn 验证直接执行 `.ff`、内存包、独立 `program.mjs` 和 `examples/direct.mjs`。M4 Pro 上的 Chrome 159 验证了 29 个示例，直接调用与导出结果均已独立对照 CPU。其他浏览器和适配器尚未验证 |
-| Windows x64 | MSVC 目标通过类型检查。交叉链接 CLI、DLL、导入库、C++ 示例、测试和独立 D3D12 宿主。检查了完整运行库的 45 个 C 导出符号、12 个示例与 34 个图形测试包的 DXIL 索引。D3D12 和 WARP 的实际执行尚待 Windows 验证 |
+| Shared frontend | 36 regular tests passed in each of the default and all-feature builds, 14 with default features disabled. File and in-memory outputs were compared byte for byte across operators, images, models, textures, materials, custom shaders and five targets |
+| Direct execution | C, C++ and Rust covered input updates, execution, filters and errors. Metal and Vulkan ran all three program kinds. macOS OpenGL 4.1 ran images and 3D and reported 16,384 pixels per axis |
+| Standalone compilation | The CLI and shared library without `native` compiled five targets without creating a device. The compiler library exports ten C functions. The WASM frontend has no external imports. In-memory assets passed five-target checks |
+| Generated host code | Standalone Metal and Vulkan headers returned `0 0 1 5 11` for `affine.ff`. OpenGL produced a 640×360 gradient. Metal covered two-stage matrix multiplication and softmax, texture chaining, scene color and depth. The D3D12 C++ host was cross-linked |
+| Native hosts | Exported files were compared with CPU references on 11 compute, 20 image and 14 scene fixtures. Metal, Vulkan and Dawn WebGPU covered all three kinds. OpenGL 4.1 covered graphics. OpenGL 4.3 compute shaders were validated offline |
+| JavaScript | Node.js with Dawn covered direct `.ff` execution, in-memory packages, standalone `program.mjs` and `examples/direct.mjs`. Chrome 159 on the M4 Pro ran all 29 examples and compared both direct and exported results against CPU references. Other browsers and adapters remain unverified |
+| Windows x64 | The MSVC target passed type checks. The CLI, DLL, import libraries, C++ samples, tests and standalone D3D12 host were cross-linked. Checks covered 45 C exports from the full runtime and DXIL indices for 12 examples and 34 graphics fixtures. Hardware D3D12 and WARP still need Windows execution |
 
-### 同源编译与调用
+### Compiling and running the same source
 
 ```sh
 cargo test --locked --test packages --test workflows
@@ -33,7 +33,7 @@ target/tests-direct opengl
 FFGPU_TEST_BACKEND=metal cargo test --locked --release --test workflows -- --ignored
 ```
 
-浏览器 SDK 的构建和加载见[接入文档](integration.md#webgpu)。纯编译检查只需 Node.js 和生成的 SDK。后两项需要安装 `webgpu` 包，或把 `FFGPU_DAWN` 设为它的入口文件。最后一项使用随二进制包提供的导出目录。
+See [integration](integration.md#webgpu) to build and load the browser SDK. Compilation alone requires Node.js and the built SDK. For the last two tests install the `webgpu` package or set `FFGPU_DAWN` to its entry file. The last test uses export directories shipped with the binary packages.
 
 ```sh
 node tests/browser.mjs --offline
@@ -41,7 +41,7 @@ node tests/browser.mjs
 node tests/modules.mjs
 ```
 
-### 原生调用代码
+### Generated native host code
 
 ```sh
 cargo build --locked --release --no-default-features --lib --bin ffgpu --target-dir target/compiler
@@ -49,27 +49,27 @@ FFGPU=target/compiler/release/ffgpu scripts/check-compiled
 FFGPU=target/compiler/release/ffgpu scripts/check-compiled --vulkan
 ```
 
-前两行可在有 Metal 和 OpenGL 4.1 的 Mac 上复现。第三行额外需要 `VULKAN_SDK` 与可用 Vulkan 驱动。若 `target/ffgpu-native` 存在，脚本还会在 Metal 与 OpenGL 上分别逐字节比较颜色 PNG 和浮点深度。Windows 测试见 [D3D12](native-code.md#d3d12)。
+The first two commands run on a Mac with Metal and OpenGL 4.1. The third also requires `VULKAN_SDK` and a Vulkan driver. When `target/ffgpu-native` exists the script also compares PNG color and float depth byte for byte on Metal and OpenGL. See [D3D12](native-code.md#d3d12) for Windows tests.
 
-- [同源测试](../tests/native.rs) 的 `one_program_two_paths` 将同一 `Program` 分别交给直接调用接口和独立宿主，对照算子、图片及场景。Metal 与 Vulkan 覆盖全部三种，macOS OpenGL 覆盖图形。WebGPU 对应测试在 [browser.mjs](../tests/browser.mjs)。
-- [编译器测试](../tests/packages.rs) 比对 CLI、内存 API、指定算子调度的产物，并检查错误模块名不会写出文件。`bench --cpp affine` 在 Metal 实测后生成的头文件和 WebGPU 模块也已分别运行。
-- 1280×768 版 `studio.ff` 和 321×197 非对齐分辨率均已实测。只给生成的 Metal 应用提供 28 个网格、贴图和常量文件，输出颜色和深度与读取完整清单的独立 Metal 宿主逐字节相同。另外用 `ball.ff` 和 `studio.ff` 在 199×131 下验证了 OpenGL 的 1、4、16 倍采样，六组颜色和深度均逐字节匹配各自的 OpenGL 参考程序。下表列出相对于 CPU 光栅化的差异。
+- In the [shared-source test](../tests/native.rs), `one_program_two_paths` exercises the direct API and standalone host with the same `Program` for compute, images and scenes. Metal and Vulkan cover all three kinds. macOS OpenGL covers graphics. See [browser.mjs](../tests/browser.mjs) for WebGPU.
+- The [compiler tests](../tests/packages.rs) compare CLI, in-memory and explicitly scheduled compute exports. They verify that invalid module names leave no files. Both the native header and WebGPU module generated by `bench --cpp affine` after Metal tuning have also run.
+- Tests included `studio.ff` at 1280×768 and an unaligned 321×197. The generated Metal app received just 28 mesh, texture and constant files and matched the full-manifest Metal host's color and depth byte for byte. OpenGL tests used `ball.ff` and `studio.ff` at 199×131 with 1, 4 and 16 samples. All six color and depth pairs matched their OpenGL reference programs byte for byte. The table below compares results against CPU rasterization.
 
-### 4 倍采样的静物场景
+### Still life with four samples
 
-`examples/studio.ff` 的输出为 1280×768，内部渲染为 2560×1536。独立宿主读包运行后对比 983,040 个像素。颜色列统计任一通道偏差超过 3/255 的像素数，深度列统计绝对误差超过 0.00002 的像素数。
+`examples/studio.ff` produces 1280×768 from an internal 2560×1536 raster. Tests compared 983,040 pixels after standalone hosts loaded the package. Color counts pixels with a difference above 3/255 in any channel. Depth counts pixels with absolute error over 0.00002.
 
-| 宿主 | 颜色 | 深度 | 平均通道偏差，满分 255 |
+| Host | Color | Depth | Mean channel error on a 255 scale |
 |---|---:|---:|---:|
 | Metal | 32 | 0 | 0.000814 |
 | OpenGL 4.1 | 71 | 0 | 0.001213 |
 | Vulkan / MoltenVK | 32 | 0 | 0.000814 |
-| Vulkan 加载 DXC 生成的 SPIR-V | 32 | 0 | 0.000814 |
+| Vulkan loading SPIR-V from DXC | 32 | 0 | 0.000814 |
 | WebGPU / Dawn | 32 | 0 | 0.00081 |
 
-同一设备另通过了 16,384×16,384 的 Metal 图片生成与回读，以及 16,384×9,830 的单采样静物绘制。3D 超采样还受内部颜色和深度目标尺寸限制。见[尺寸与抗锯齿](scene.md#尺寸与抗锯齿)。
+The same device also rendered and read back a 16,384×16,384 Metal image and rendered a single-sampled still life at 16,384×9,830. 3D supersampling also depends on internal color and depth dimensions. See [dimensions and antialiasing](scene.md#dimensions-and-antialiasing).
 
-## 1. 离线与命令行
+## 1. Offline and CLI
 
 ```sh
 cargo build --release --locked
@@ -78,45 +78,45 @@ cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo test --locked
 ```
 
-[compiler.rs](../tests/compiler.rs) 检查数组语义、诊断、广播、矩阵尾块、数值参考、融合、槽位复用、超大网格、绑定上限、深度限制和多目标生成。[cli.rs](../tests/cli.rs) 通过真实命令行验证输入推导、错误行列和打包结果。
+[compiler.rs](../tests/compiler.rs) checks array semantics, diagnostics, broadcasting, matrix tail tiles, numerical references, fusion, slot reuse, large grids, binding and depth limits and multi-target export. [cli.rs](../tests/cli.rs) runs the CLI to verify input inference, error locations and package contents.
 
-## 2. 原生设备
+## 2. Native devices
 
 ```sh
 target/release/ffgpu info
 cargo test --release --locked --test gpu -- --ignored --test-threads=1
 ```
 
-可用 `FFGPU_TEST_BACKEND` 指定 `metal`、`vulkan`、`opengl` 或 `d3d`。例如在已配置 MoltenVK 与 Vulkan Loader 的 Mac 上运行下列命令。
+Set `FFGPU_TEST_BACKEND` to `metal`, `vulkan`, `opengl` or `d3d`. For instance, on a Mac configured with MoltenVK and the Vulkan Loader, run the following.
 
 ```sh
 FFGPU_TEST_BACKEND=vulkan cargo test --release --locked --features moltenvk --test gpu -- --ignored --test-threads=1
 ```
 
-[gpu.rs](../tests/gpu.rs) 在 23 个程序上遍历各自适用的候选，与 CPU 数值对照，再重复执行整图。缓存测试覆盖首次实测、重复命中、损坏后恢复、输入形状更换和数据更新。设备不可用时该测试会失败，避免通过 CPU 回退掩盖问题。
+[gpu.rs](../tests/gpu.rs) exercises applicable candidates for 23 programs, compares them with CPU values and reruns the full graph. Cache tests cover initial measurement, hits, corruption recovery, shape changes and input updates. Missing devices fail the test to prevent CPU fallback from masking problems.
 
-## 3. 独立着色器编译器
+## 3. Independent shader compilers
 
-需要 PATH 上的 [glslang](https://github.com/KhronosGroup/glslang) 和 [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools)。若有 [DXC](https://github.com/microsoft/DirectXShaderCompiler)，将 `FFGPU_DXC` 设为 `dxc` 或其绝对路径。下面的命令同时检查六项。
+Put [glslang](https://github.com/KhronosGroup/glslang) and [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools) on PATH. With [DXC](https://github.com/microsoft/DirectXShaderCompiler), set `FFGPU_DXC` to `dxc` or an absolute path. This command checks all six cases.
 
 ```sh
 FFGPU_DXC=dxc cargo test --locked --test export external_validators -- --ignored --nocapture
 ```
 
-[export.rs](../tests/export.rs) 逐个检查 GLSL，用 `spirv-val --target-env vulkan1.0` 验证 SPIR-V，再走 glslang HLSL 前端和 DXC 的 `cs_6_0` 编译。HLSL 需要指定 `-HV 2018`，因为向量条件表达式在 HLSL 2021 中有不同限制。对于 OpenGL，还会用 glslang 的 `-G` 生成 OpenGL 语义的 SPIR-V 并通过 `spirv-val --target-env opengl4.5` 复查。没有 DXC 时去掉环境变量，可运行其余五项。
+[export.rs](../tests/export.rs) checks each GLSL shader, validates SPIR-V via `spirv-val --target-env vulkan1.0` and uses both glslang's HLSL frontend and DXC with `cs_6_0`. Pass `-HV 2018` for HLSL because HLSL 2021 changes restrictions on vector conditions. OpenGL checks also use glslang `-G` for OpenGL-semantics SPIR-V and `spirv-val --target-env opengl4.5`. Without DXC, unset its variable and run the other five checks.
 
-## 4. 脱离 wgpu 加载导出文件
+## 4. Loading exports without wgpu
 
-先生成小型测试包及 CPU 期望值。外部输入统一填 1，字面量使用源码中的值。覆盖恒等程序、标量、图像处理、普通和分块矩阵乘法、向量、分层归约、归一化、Softmax 与多阶段预测。
+Generate small test packages and CPU expectations. Fill external inputs with ones and take literals from the source. Coverage includes identity, scalars, image processing, direct and tiled matrix multiplication, vectors, hierarchical reduction, normalization, softmax and multi-stage prediction.
 
 ```sh
 cargo build --release --locked
 python3 tests/fixtures.py
 ```
 
-### Metal 与 Vulkan
+### Metal and Vulkan
 
-[hosts.mm](../tests/hosts.mm) 是 macOS 上的独立测试宿主。Metal 直接使用系统运行时编译 MSL。下面第二条构建命令额外启用 Vulkan，需要 Vulkan C++ 头文件、Loader 和 MoltenVK。若它们不在系统搜索路径，请为编译器添加相应的 `-I`、`-L` 参数，并配置驱动的 ICD 路径。
+[hosts.mm](../tests/hosts.mm) is a standalone macOS test host. System Metal compiles MSL directly. The second build command adds Vulkan and requires Vulkan C++ headers, the Loader and MoltenVK. If outside system search paths, add `-I` and `-L` flags and configure the driver's ICD path.
 
 ```sh
 clang++ -std=c++20 -fobjc-arc -framework Metal -framework Foundation tests/hosts.mm -o target/test-metal
@@ -128,25 +128,25 @@ target/test-hosts out/fixtures/*
 
 ### WebGPU
 
-[webgpu.mjs](../tests/webgpu.mjs) 使用 [Dawn 的 Node WebGPU 包](https://github.com/dawn-gpu/node-webgpu) 加载浏览器版本的运行时。测试依赖可安装在 `target` 内，实际网页不需要 npm 包。
+[webgpu.mjs](../tests/webgpu.mjs) loads the browser runtime through [Dawn's Node WebGPU package](https://github.com/dawn-gpu/node-webgpu). Install test dependencies under `target`. A browser page runs without npm packages.
 
 ```sh
 npm install --prefix target/web-test --ignore-scripts webgpu@0.6.2
 FFGPU_DAWN="$PWD/target/web-test/node_modules/webgpu/index.js" node tests/webgpu.mjs out/fixtures/*
 ```
 
-每个用例执行两次。带备选方案的测试包还检查报告里是否包含所有预期候选、是否出现候选错误。
+Run each case twice. For packages with alternatives, check that the report lists all expected candidates without candidate errors.
 
-## 5. 图片渲染
+## 5. Image rendering
 
-[图片测试](../tests/render.rs) 覆盖像素中心、通道顺序、透明度、边界、嵌套滤镜、三种输入文件格式、PNG 往返、尺寸上限、输入校验和五目标导出。硬件用例在 131×73 的非对齐画布上绘制 20 个程序，每个程序运行两帧，并更新使用中的输入图。另有缓存、损坏恢复、尺寸变化和选优结果检查。
+The [image tests](../tests/render.rs) cover pixel centers, channel order, transparency, boundaries, nested filters, three input formats, PNG round trips, size limits, input validation and five-target exports. Hardware cases draw 20 programs on an unaligned 131×73 canvas, running two frames each and updating active input images. Additional tests cover caching, corruption recovery, size changes and tuning.
 
 ```sh
 FFGPU_TEST_BACKEND=metal cargo test --release --locked --test render -- --ignored --skip write_render_fixtures --test-threads=1
 FFGPU_TEST_BACKEND=vulkan cargo test --release --locked --features moltenvk --test render -- --ignored --skip write_render_fixtures --test-threads=1
 ```
 
-生成独立图片程序包、原始纹理和 CPU 对照帧。无 DXC 时可去掉两处 `FFGPU_DXC=dxc`。先做编译和链接检查，再直接加载导出的着色器。macOS 的原生测试需要系统提供 CGL 和 Metal。带 Vulkan 的构建还需要 Vulkan 头文件、Loader 和 MoltenVK。
+Generate standalone image packages, raw textures and CPU references. Omit both `FFGPU_DXC=dxc` settings without DXC. First check compilation and linking, then load the exported shaders. Native macOS tests require CGL and Metal. Vulkan builds also require Vulkan headers, the Loader and MoltenVK.
 
 ```sh
 FFGPU_DXC=dxc cargo test --release --locked --test render write_render_fixtures -- --ignored
@@ -165,7 +165,7 @@ node tests/preview.mjs --assets
 cargo test --release --locked --test preview -- --ignored --nocapture
 ```
 
-[OpenGL 与 Metal 宿主](../tests/render_hosts.mm)、[Vulkan 宿主](../examples/native/vulkan_picture.hpp) 和 [WebGPU 测试](../tests/render_web.mjs) 读取同一份纹理输入和输出参考。WebGPU 分别走字节数组和 GPU 纹理借用路径。`tests/preview.rs` 用 Dawn 执行预览包内的着色器，对照 CPU 生成的同尺寸 PNG。它不操作浏览器界面。
+The [OpenGL and Metal host](../tests/render_hosts.mm), [Vulkan host](../examples/native/vulkan_picture.hpp) and [WebGPU tests](../tests/render_web.mjs) read the same texture inputs and references. WebGPU exercises both byte-array and borrowed GPU texture paths. `tests/preview.rs` checks preview shaders through Dawn against CPU reference PNGs at the preview dimensions. This test runs independently of the browser UI.
 
 ```sh
 clang++ -std=c++17 -Iinclude tests/render_ffi.cpp -Ltarget/release -lffgpu -Wl,-rpath,@executable_path/release -o target/render-ffi-test
@@ -174,18 +174,18 @@ target/render-ffi-test metal
 target/render-ffi-test vulkan
 ```
 
-[C 接口测试](../tests/render_ffi.cpp) 校验输入复制、无效指针和尺寸、同尺寸更新、失败后原内容保留，以及 RGBA 通道结果。显式选择 Vulkan 时须使用带 `moltenvk` 特性的 macOS 动态库。
+The [C API tests](../tests/render_ffi.cpp) cover input copies, invalid pointers and dimensions, same-size updates, preservation of data after failure and RGBA results. Selecting Vulkan on macOS requires a shared library built with `moltenvk`.
 
-## 6. 3D 网格与材质
+## 6. 3D meshes and materials
 
-macOS arm64 二进制包中，运行 `scripts/ffgpu-vulkan info` 可测试包内的 Vulkan Loader 1.4.370 与 MoltenVK 1.4.2。若要让下文的 Cargo 和 C 接口测试也使用它们，可以在当前终端设置以下两个路径。
+In the macOS arm64 binary package use `scripts/ffgpu-vulkan info` to exercise the bundled Vulkan Loader 1.4.370 and MoltenVK 1.4.2. To reuse them in the Cargo and C API tests below, set these paths in your shell.
 
 ```sh
 export DYLD_LIBRARY_PATH="$PWD/target/vulkan/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
 export VK_DRIVER_FILES="$PWD/target/vulkan/etc/vulkan/icd.d/MoltenVK_icd.json"
 ```
 
-[场景测试](../tests/scene.rs) 在 321×197 的非对齐画布上运行 14 组静态或动态场景。包括 OBJ、glTF、GLB、法线和金属度贴图、变换、模型复用、多盏灯、显式裁剪坐标、屏幕边界和近裁剪面、深度开关、透明排序、丢弃、自定义插值与数学函数。另有文档片段、错误诊断、缓存恢复、相机更新、动态时间和 CLI 文件导出检查。`view` 测试会解压单文件网页并检查着色器、常量、网格、纹理、PNG、源码转义和错误时的原文件保护。
+The [scene tests](../tests/scene.rs) run 14 static and animated cases at an unaligned 321×197. They cover OBJ, glTF, GLB, normal and metallic maps, transforms, model reuse, multiple lights, explicit clip coordinates, viewport and near-plane clipping, depth settings, transparency order, discard, custom interpolation and math functions. Other checks cover documentation snippets, diagnostics, cache recovery, camera updates, time and CLI exports. `view` tests unpack the standalone page and inspect shaders, constants, meshes, textures, PNGs, source escaping and preservation of original files on failure.
 
 ```sh
 cargo test --locked --test scene
@@ -196,9 +196,9 @@ FFGPU_TEST_BACKEND=metal cargo test --release --locked --test scene resident_pos
 FFGPU_TEST_BACKEND=vulkan cargo test --release --locked --features moltenvk --test scene resident_postprocessing -- --ignored
 ```
 
-`graphics_device` 还会匹配缓存测试。`resident_postprocessing` 通过 wgpu 一次提交三维、描边和缩小混合三个阶段，检查两帧的结果、直连和读回重新上传的一致性，拒绝深度纹理和错误输入数。macOS 的 OpenGL 使用单独的 CGL 路径，不经过这个 wgpu 接口。
+`graphics_device` also selects cache tests. `resident_postprocessing` submits 3D, outlines and resized compositing together through wgpu. It checks two frames, compares direct texture use against readback and reupload and rejects depth textures and invalid input counts. macOS OpenGL uses a separate CGL path outside this wgpu API.
 
-### 着色器和独立宿主
+### Shaders and standalone hosts
 
 ```sh
 FFGPU_DXC=dxc cargo test --release --locked --test scene write_scene_fixtures -- --ignored
@@ -206,7 +206,7 @@ node tests/scene_validate.mjs out/scene-fixtures/*
 node tests/scene_dx12.mjs out/scene-fixtures/*
 ```
 
-没有 DXC 也可只运行第一行并去掉 `FFGPU_DXC=dxc`，仍能导出五种目标的源文件或中间表示和 CPU 期望帧。[外部验证脚本](../tests/scene_validate.mjs) 需要 glslang、spirv-val 和 DXC。它链接 GLSL 顶点与片元程序，校验 Vulkan 1.0 模块，并读取 DXIL 反汇编。额外将 HLSL 用 DXC 生成 `.hlsl.spv`，保留 DirectX 内存布局，对顶点位置应用 Vulkan 的 Y 适配，以便独立检验 HLSL 翻译结果。
+Without DXC run just the first line with `FFGPU_DXC=dxc` omitted. It still exports source or intermediate representations for five targets plus CPU references. The [external validation script](../tests/scene_validate.mjs) needs glslang, spirv-val and DXC. It links GLSL vertex and fragment pairs, validates Vulkan 1.0 modules and reads DXIL disassembly. It also compiles HLSL into `.hlsl.spv` with DXC, preserving DirectX memory layout and adapting vertex Y for Vulkan to check the HLSL translation independently.
 
 ```sh
 clang++ -std=c++20 -fobjc-arc -framework Metal -framework Foundation -framework OpenGL tests/scene_hosts.mm -o target/scene-hosts
@@ -220,7 +220,7 @@ target/scene-all --hlsl out/scene-fixtures/*
 target/scene-all --hlsl --generic out/scene-fixtures/*
 ```
 
-[Metal 和 OpenGL 宿主](../tests/scene_hosts.mm) 与 [Vulkan 宿主](../examples/native/vulkan_scene.hpp) 直接读取清单、顶点、索引、常量、贴图和导出程序。`--generic` 启用通用着色器，`--hlsl` 只执行由 DXC 生成的 SPIR-V。编译 Vulkan 版本需按实际的 Vulkan SDK 路径提供头文件、Loader 和 MoltenVK。与张量测试相同，先安装 Node WebGPU 包并设置 `FFGPU_DAWN`，再运行下列命令。
+The [Metal and OpenGL host](../tests/scene_hosts.mm) and [Vulkan host](../examples/native/vulkan_scene.hpp) read the manifest, vertices, indices, constants, textures and exported programs directly. `--generic` enables generic shaders. `--hlsl` executes only SPIR-V generated by DXC. Supply headers, the Loader and MoltenVK from your Vulkan SDK paths when building the Vulkan variant. As for tensors, install the Node WebGPU package and set `FFGPU_DAWN` before running these commands.
 
 ```sh
 node tests/scene_web.mjs out/scene-fixtures/*
@@ -229,9 +229,9 @@ node tests/scene_preview.mjs --assets
 node tests/scene_preview.mjs
 ```
 
-[WebGPU 测试](../tests/scene_web.mjs) 利用 Dawn 创建管线、校验候选、更新相机和时间，并检查外部目标、资源释放与重复读回。[预览包测试](../tests/scene_preview.mjs) 读取 HTML 内嵌数据，核对 6 个压缩包、线稿滤镜、源文件与 18 张 PNG。Dawn 另外执行内嵌程序，比较从三维颜色纹理直接描边和通过 CPU 中转的结果。`--assets` 仅校验资源和脚本语法。
+The [WebGPU test](../tests/scene_web.mjs) uses Dawn to create pipelines, validate candidates, update camera and time and check external targets, resource cleanup and repeated readbacks. The [preview test](../tests/scene_preview.mjs) reads embedded HTML assets and checks six compressed packages, the outline filter, source files and 18 PNGs. Dawn also runs the embedded programs and compares direct outlines from 3D textures with a CPU round trip. `--assets` checks just resources and script syntax.
 
-### C 接口和 Windows
+### C API and Windows
 
 ```sh
 clang++ -std=c++17 -Iinclude tests/scene_ffi.cpp -Ltarget/release -lffgpu -Wl,-rpath,@loader_path/release -o target/test-scene
@@ -241,7 +241,7 @@ target/test-scene opengl
 target/test-scene vulkan
 ```
 
-[Windows 独立宿主](../tests/scene_dx12.cpp) 直接加载 DXIL 和预先整理的资源列表，无需安装 Node 或 FFGPU 运行库。Windows x64 二进制包已包含该程序、测试数据和 CPU 期望帧。在解压根目录运行 `scripts\check-d3d12.cmd` 即可检查 CLI、DLL 和两套 DXIL，传入 `--warp` 时只用软件设备检查 DXIL。也可从 PowerShell 分步运行。
+The [standalone Windows host](../tests/scene_dx12.cpp) loads DXIL and preprocessed resource lists without Node or the FFGPU runtime. The Windows x64 bundle includes the program, fixtures and CPU references. Run `scripts\check-d3d12.cmd` in the extracted root to check the CLI, DLL and both DXIL sets. With `--warp` the script tests only DXIL on a software device. These PowerShell commands run individual steps.
 
 ```powershell
 .\target\release\ffgpu.exe run examples\studio.ff --device d3d --verify --bench 21 -o out\demo.png
@@ -251,17 +251,17 @@ $cases = (Get-ChildItem .\out\scene-fixtures -Directory).FullName
 .\target\release\scene-dx12.exe --generic $cases
 ```
 
-独立宿主需要支持 Shader Model 6.0 的 D3D12 设备。可以把 `--warp` 放在场景目录列表之前，单独测试系统 WARP 软件设备。若从源码重建，在 Visual Studio x64 开发者终端先执行 `scripts\build-native.cmd` 构建 PNG 示例，再执行 `cl /std:c++17 /EHsc /O2 tests\scene_dx12.cpp d3d12.lib dxgi.lib dxguid.lib /Fe:target\release\scene-dx12.exe`。使用 DXC 生成测试包时编译器会一并写出资源列表。用 `node tests/scene_dx12.mjs $cases` 可独立核对两套索引和 DXIL 文件。FFGPU 的 `--device d3d` 通过 wgpu 的 D3D12 路径执行，与独立 DXIL 宿主分开测试。
+The standalone host needs a Shader Model 6.0 D3D12 device. Add `--warp` before the scene directories for the system WARP software device. To rebuild in a Visual Studio x64 developer shell, use `scripts\build-native.cmd` for the PNG example, then `cl /std:c++17 /EHsc /O2 tests\scene_dx12.cpp d3d12.lib dxgi.lib dxguid.lib /Fe:target\release\scene-dx12.exe`. DXC fixture generation also writes resource lists. Run `node tests/scene_dx12.mjs $cases` to check both sets of indices and DXIL files independently. FFGPU's `--device d3d` uses wgpu's D3D12 backend and is tested separately from the standalone DXIL host.
 
-### 误差判定
+### Error criteria
 
-CPU 独立完成裁剪、三角形覆盖、透视校正插值、深度、材质和混合。全图内每个像素的任一 RGBA 通道差大于 3/255 计一次颜色超差，深度差大于 0.00002 计一次深度超差。两者各自最多允许 0.5% 像素超差，并要求 RGBA 平均通道差不超过 1/255。GPU 之间的调优候选比较更加严格，要求每个像素都在阈值内。
+The CPU independently performs clipping, coverage, perspective-correct interpolation, depth, materials and blending. Count one color outlier for each pixel with any RGBA difference greater than 3/255 and one depth outlier when the depth difference exceeds 0.00002. Each category permits up to 0.5% outliers. Mean RGBA channel error must be at most 1/255. GPU tuning comparisons require every pixel to meet the thresholds.
 
-实际光栅化在三角形边缘和不连续分支处有少量差异。函数压力场景有 182 / 63,237 个颜色超差像素，其中 181 个位于穿过像素中心的两根中轴上，那里恰好使用了 `sign(uv-.5)` 与 `uv >= .5`。早期[静物图](scene.md) 在 Metal 上的 1,244,160 像素中有 8 个颜色超差、2 个深度超差。检查透明或轮廓敏感的应用时也应查看最大误差及出错位置。
+Rasterization can differ slightly at triangle edges and discontinuities. The function stress case had 182 color outliers among 63,237 pixels. Of these, 181 were on the two center lines through pixel centers where the shader uses `sign(uv-.5)` and `uv >= .5`. An earlier [still life](scene.md) on Metal had eight color and two depth outliers in 1,244,160 pixels. Inspect peak errors and their locations for applications sensitive to transparency or outlines.
 
-## 0.3.1 原生示例验证
+## 0.3.1 native example validation
 
-[编译与加载指南](backends.md) 给出普通用户的运行命令。下面验证独立示例读取普通 `build` 目录的路径，不需要 CPU 参考文件作为输入。
+See the [compilation and loading guide](backends.md) for regular commands. These checks exercise the standalone examples on ordinary `build` directories with no CPU reference files as inputs.
 
 ```sh
 cargo test --locked --test english
@@ -270,36 +270,36 @@ FFGPU_TEST_BACKEND=metal cargo test --release --locked --test native -- --ignore
 FFGPU_TEST_BACKEND=opengl cargo test --release --locked --test native -- --ignored --nocapture
 ```
 
-若使用已配置 Vulkan Loader、ICD 和 `VULKAN_SDK` 的 Mac，可再做 Vulkan 测试。
+On a Mac with Vulkan Loader, ICD and `VULKAN_SDK` configured, also run Vulkan tests.
 
 ```sh
 scripts/build-native --vulkan
 FFGPU_TEST_BACKEND=vulkan cargo test --release --locked --test native -- --ignored --nocapture
 ```
 
-[集成测试](../tests/native.rs) 在新的临时目录逐个生成单后端导出，运行 `ffgpu-native` 并读取输出 PNG 和原始深度。涉及动态时间、通用和特化着色器、透明场景、无输入及单双输入滤镜、外部张量输入及错误形状。已在 Metal、OpenGL 和 Vulkan 运行。OpenGL 部分仅测图形。[英文检查](../tests/english.rs) 扫描项目源代码、示例、程序提示与 Markdown 代码。Unicode 名称和路径仍有独立测试。
+The [integration tests](../tests/native.rs) generate single-target exports in fresh temporary directories, run `ffgpu-native` and read PNG and raw depth results. They cover time, generic and specialized shaders, transparency, filters with zero, one or two inputs, external tensors and shape errors. Metal, OpenGL and Vulkan ran these tests, with OpenGL covering graphics only. The [English check](../tests/english.rs) scans source, examples, messages and Markdown code. Separate tests cover Unicode names and paths.
 
-### 普通场景包实测
+### Measurements on regular scene packages
 
-将 `studio.ff` 以 1280×768 导出，分别由四个独立加载器绘制，解码 PNG 和 D32F 数据，与同尺寸 CPU 参考帧对比。`wave.ff` 使用 1001×601、`--generic --time 0.6` 检查变体、时间覆盖和非对齐行宽。
+Four standalone loaders rendered `studio.ff` exported at 1280×768. Tests decoded PNG and D32F and compared them against same-size CPU frames. `wave.ff` used 1001×601 and `--generic --time 0.6` to cover alternatives, time overrides and unaligned row widths.
 
-| 宿主 | 静物颜色超差像素 | 静物深度超差像素 | 静物平均通道差，单位为 1/255 | 波面颜色 / 深度超差像素 |
+| Host | Still life color outliers | Still life depth outliers | Mean channel error in units of 1/255 | Wave color / depth outliers |
 |---|---:|---:|---:|---:|
 | Metal | 27 | 7 | 0.001861 | 6 / 2 |
 | OpenGL 4.1 | 33 | 7 | 0.002158 | 6 / 2 |
 | Vulkan / MoltenVK | 27 | 7 | 0.001862 | 6 / 2 |
 | WebGPU / Dawn | 27 | 7 | 0.001861 | 6 / 2 |
 
-上述四个后端均在同一台 M4 Pro 上执行。静物共 983,040 像素，波面共 601,601 像素。各项均符合前述判定。图片程序的日落与玻璃球在三个 macOS 独立后端的最大通道差均为 1/255。玻璃球参考结果使用各自日落 PNG 作为输入。不同后端的微小误差不代表逐字节相等。
+All four backends ran on one M4 Pro. The still life had 983,040 pixels and the wave had 601,601. All met the criteria above. Across three standalone macOS backends the sunset and glass sphere each had a maximum channel difference of 1/255. Glass sphere references used each backend's own sunset PNG. Small differences are possible even when comparisons pass.
 
-[Metal 性能对照](backends.md#metal-内核性能实测) 单独测量内核时间。Windows 的 `ffgpu-d3d12.exe` 和验证程序均已交叉链接，普通场景包和测试包的两套索引也都已与清单核对。D3D12 硬件与 WARP 的实际执行仍需 Windows。
+The [Metal performance comparison](backends.md#metal-kernel-measurements) isolates kernel timing. Windows `ffgpu-d3d12.exe` and validation programs were cross-linked. Both sets of indices in ordinary and fixture packages were compared against the manifest. D3D12 hardware and WARP execution still require Windows.
 
-## 0.3.1 测试环境与历史结果
+## 0.3.1 environment and historical results
 
-- Apple M4 Pro、macOS 27.3.1、Rust/Cargo 1.101.0、wgpu 与 Naga 30.0.2。多种 API 使用同一台 Mac。
-- 张量部分的 7 项编译器测试、2 项 CLI 测试通过。Metal 与 Vulkan 分别通过调优候选和缓存测试。149 个计算内核变体通过 894 项外部检查。11 组计算包经原生 Metal、MoltenVK 1.4.2 和 Dawn WebGPU 0.6.2 执行并对照 CPU。
-- 20 组图片程序均生成了 5 个目标的顶点与片元文件。GLSL 经 glslang 16.7.0 链接，SPIR-V 经 SPIRV-Tools 2026.5 校验。HLSL 经 glslang 编译，DXC 1.10 产出 40 份 DXIL。
-- 独立加载导出文件后，OpenGL 4.1、Vulkan、Metal、Dawn WebGPU 各执行 20 组图片程序，实测最大通道差均为 1/255，容差为 2/255。原生 wgpu 的 Metal 和 Vulkan 均通过双帧与调优缓存回归。预览包脚本语法、六张内嵌图片和六个 WebGPU 程序的像素对照通过。
-- 3D 部分的 9 项常规测试通过。14 个场景包含通用及特化程序，共 38 对 GLSL 成功链接，76 个 Naga SPIR-V、76 个 DXC SPIR-V 通过验证，76 个 DXIL 经 DXC 编译并检查。OpenGL、Metal 和 Vulkan 分别执行两种方案，Dawn 执行 WebGPU 包并对照参考帧。HLSL 通过 DXC 和 Vulkan 的额外执行共 28 帧。CPU、Metal、OpenGL 和 Vulkan 都通过场景 C 接口测试。
-- Windows x64 的 MSVC 目标通过 Cargo 类型检查。基于 gnullvm 交叉生成 CLI、DLL 和导入库，检查 22 个 C 导出符号和系统导入。C++ 示例、DLL 接口测试和独立 D3D12 程序均已交叉链接。未在 Windows 启动这些二进制，DXC 生成 SPIR-V 的对照仅用于检验 HLSL 语义。
-- 该版本的 D3D12 驱动执行、OpenGL 计算内核在驱动上运行、浏览器预览控件的手工操作和其他硬件仍待验收。CPU 对照不能证明任意表达式处处满足相同容差。
+- Apple M4 Pro, macOS 27.3.1, Rust/Cargo 1.101.0, wgpu and Naga 30.0.2. Multiple APIs shared the same Mac.
+- Seven tensor compiler tests and two CLI tests passed. Metal and Vulkan each passed candidate and cache checks. A total of 149 kernel variants passed 894 external checks. Eleven compute packages ran on native Metal, MoltenVK 1.4.2 and Dawn WebGPU 0.6.2 with CPU comparisons.
+- Twenty image programs generated vertex and fragment files for all five targets. glslang 16.7.0 linked GLSL and SPIRV-Tools 2026.5 validated SPIR-V. glslang compiled HLSL and DXC 1.10 generated 40 DXIL files.
+- OpenGL 4.1, Vulkan, Metal and Dawn WebGPU each loaded 20 image exports. Maximum channel difference was 1/255 across all of them, within a 2/255 tolerance. Native wgpu on Metal and Vulkan passed two-frame and tuning-cache tests. Preview script syntax, six embedded images and pixel comparisons for six WebGPU programs passed.
+- Nine regular 3D tests passed. The 14 scenes with generic and specialized programs produced 38 linked GLSL pairs, 76 validated Naga SPIR-V and 76 validated DXC SPIR-V files. DXC compiled and checked 76 DXIL files. OpenGL, Metal and Vulkan ran both plans. Dawn ran WebGPU packages against reference frames. DXC and Vulkan exercised another 28 HLSL frames. The scene C API passed on CPU, Metal, OpenGL and Vulkan.
+- Windows x64 MSVC passed Cargo type checking. The gnullvm cross-build produced CLI, DLL and import libraries, with 22 C exports and system imports inspected. C++ examples, DLL tests and the standalone D3D12 app were cross-linked. These binaries remained unexecuted on Windows. DXC SPIR-V comparisons check HLSL semantics only.
+- For that release, D3D12 driver execution, OpenGL compute on a driver, manual browser preview controls and other hardware were still pending. CPU comparisons cannot guarantee that every expression meets the same tolerance everywhere.

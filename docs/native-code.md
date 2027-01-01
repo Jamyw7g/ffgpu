@@ -1,55 +1,55 @@
-# 把 .ff 编译进原生工程
+# Compiling .ff into a native project
 
-**简体中文** · [English](native-code.en.md) · [文档目录](README.md) · [语言手册](language.md) · [后端兼容性](compatibility.md)
+**English** · [简体中文](native-code.zh.md) · [Contents](README.md) · [Language reference](language.md) · [Backend compatibility](compatibility.md)
 
-应用已有 Metal、OpenGL、Vulkan、D3D12 或 WebGPU 设备时，可以在构建阶段把 `.ff` 编译成目标着色器及配套调用代码。部署后由应用分配资源、缓存管线、提交命令和控制同步。**运行时无需链接 FFGPU**。如果只需要张量、像素或深度，直接用 [`gpu.run`](integration.md) 更简单。
+If your application already owns a Metal, OpenGL, Vulkan, D3D12 or WebGPU device, compile `.ff` into shaders and host code at build time. Your application allocates resources, caches pipelines, submits commands and controls synchronization. **The deployed app runs without linking FFGPU.** For tensors, pixels or depth with minimal setup, use [`gpu.run`](integration.md).
 
-## 同一段程序
+## One program for all five targets
 
-[affine.ff](../examples/affine.ff) 接收五个浮点数。
+[affine.ff](../examples/affine.ff) takes five floating-point numbers.
 
 ```ff
 x = input(5)
 relu(x * 2 + 1)
 ```
 
-直接执行时，输入 `[-3, -1, 0, 2, 5]` 得到 `[0, 0, 1, 5, 11]`。编译时只需要输入形状，应用可以给每次派发传不同的值。
+Running it with `[-3, -1, 0, 2, 5]` gives `[0, 0, 1, 5, 11]`. Only the input shape is needed at compile time. You can change the values for every dispatch.
 
 ```sh
 target/release/ffgpu run examples/affine.ff --data @examples/affine.json
 target/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine
 ```
 
-源码版先运行 `cargo build --locked --release`。构建机只需离线编译时，使用下面两行即可。此版本只有 `check` 和 `compile`，不加载图形运行时。后文所有 `compile` 命令都可以使用它。
+When building from source, run `cargo build --locked --release` first. If your build machine only needs offline compilation, the following two lines are sufficient. This build supports `check` and `compile` without loading a graphics runtime. It works with every `compile` command in this guide.
 
 ```sh
 cargo build --locked --release --no-default-features --bin ffgpu --target-dir target/compiler
 target/compiler/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine
 ```
 
-**使用预编译包**时，在解压根目录创建 `target` 目录，跳过生成代码的命令。将下文的 `out/gen/affine`、`out/gen/gradient`、`out/gen/studio` 分别替换成 `out/direct/affine`、`out/direct/gradient`、`out/studio-shaders`。Windows 也可以直接使用 `out\direct\affine`，其中已嵌入 DXIL。
+**For precompiled packages**, create a `target` directory in the extracted root and skip code generation. Substitute `out/direct/affine`, `out/direct/gradient` and `out/studio-shaders` for `out/gen/affine`, `out/gen/gradient` and `out/gen/studio` respectively. Windows users can use `out\direct\affine` with embedded DXIL.
 
-| 目标 | 编译器输出的着色器 | 对应的调用入口 |
+| Target | Generated shaders | Host entry point |
 |---|---|---|
-| [Metal](#metal) | MSL 源码 | `affine.metal.hpp` 中的 `ff_affine::metal::encode` |
-| [OpenGL](#opengl) | GLSL，计算为 4.30，图形为 4.10 | `affine.opengl.hpp` 中的 `ff_affine::opengl::encode` |
-| [Vulkan](#vulkan) | SPIR-V 二进制 | `affine.vulkan.hpp` 中的 `ff_affine::vulkan::encode` |
-| [D3D12](#d3d12) | HLSL 2018，可选 DXIL | `affine.d3d.hpp` 中的 `ff_affine::d3d::encode` |
-| [WebGPU](#webgpu) | WGSL 源码 | `program.mjs` 导出的 `load(device)` |
+| [Metal](#metal) | MSL source | `ff_affine::metal::encode` in `affine.metal.hpp` |
+| [OpenGL](#opengl) | GLSL 4.30 for compute, 4.10 for graphics | `ff_affine::opengl::encode` in `affine.opengl.hpp` |
+| [Vulkan](#vulkan) | SPIR-V binary | `ff_affine::vulkan::encode` in `affine.vulkan.hpp` |
+| [D3D12](#d3d12) | HLSL 2018 and optional DXIL | `ff_affine::d3d::encode` in `affine.d3d.hpp` |
+| [WebGPU](#webgpu) | WGSL source | `load(device)` exported by `program.mjs` |
 
-`--cpp NAME` 为选中的原生目标生成 C++17 头文件，名称长度为 1 到 80 个字符，以英文字母开头，可含英文字母、数字和单个下划线。不同程序使用不同名字，可在同一编译单元中包含多个头文件。`manifest.json` 的 `cpp.namespace` 和 `cpp.headers` 记录名称与文件。只指定 `-t webgpu` 时省略 `--cpp`，编译器会自动生成 ES 模块。
+`--cpp NAME` generates a C++17 header per selected native target. Use 1–80 characters starting with an ASCII letter. Letters, digits and single underscores are allowed. Give each program a distinct name to include multiple headers in a translation unit. The manifest records `cpp.namespace` and `cpp.headers`. Omit `--cpp` for `-t webgpu` alone. The compiler emits an ES module automatically.
 
-### 哪些文件需要带到运行环境
+### Files to deploy
 
-- **生成的 C++ 代码**把入口、绑定、调度参数和着色器嵌入头文件。算子不需要额外文件。图片需要应用提供输入纹理。场景还需要 [网格、贴图和常量](#3d-场景)。修改源程序后，重新生成并编译宿主。
-- **现有着色器加载器**可以省略 `--cpp`，通过 [清单和着色器文件](backends.md) 创建管线。使用各自的代码或工具链编译 MSL、GLSL 和 HLSL。FFGPU 能直接生成 SPIR-V，装有 DXC 时也能直接生成 DXIL。
-- **WebGPU** 随应用部署导出目录中的 `program.mjs`、清单、WGSL 和资源。仅导出 WebGPU 可避免包含其他目标的文件。
+- **Generated C++ code** embeds entry points, bindings, dispatch parameters and shaders in the header. Compute needs no other files. Images take host-provided textures. Scenes also need [meshes, textures and constants](#3d-scenes). Regenerate the header and rebuild the host after editing the source.
+- **Existing shader loaders** can omit `--cpp` and build pipelines from the [manifest and shader files](backends.md). Compile MSL, GLSL and HLSL with your own toolchain. FFGPU produces SPIR-V directly and can generate DXIL with DXC installed.
+- **WebGPU** needs `program.mjs`, the manifest, WGSL and resources from the export directory. Export just WebGPU to keep unrelated files out of the deployment.
 
 ## Metal
 
-[完整的 Objective-C++ 算子](../examples/compiled/metal.mm)使用系统 Metal 和 Foundation。macOS 在项目根目录执行以下命令。
+The [complete Objective-C++ compute example](../examples/compiled/metal.mm) uses system Metal and Foundation. On macOS, run these commands from the repository root.
 
-也可以在[在线试写](https://jamyw7g.github.io/ffgpu/#playground)中选择默认算子和 Metal，点击编译并下载 ZIP。把 `affine.metal.hpp` 等文件解压到 `out/gen/metal/`，用 `mkdir -p target` 准备输出目录，从下方的 `clang++` 命令开始执行。无需安装 Rust。
+To skip the Rust build, open the [playground](https://jamyw7g.github.io/ffgpu/#playground), compile the default compute example for Metal and download the ZIP. Extract `affine.metal.hpp` and its companion files into `out/gen/metal/`, run `mkdir -p target` and start with the `clang++` command below.
 
 ```sh
 target/release/ffgpu compile examples/affine.ff -t metal --cpp affine -o out/gen/metal
@@ -58,7 +58,7 @@ clang++ -O2 -std=c++17 -fobjc-arc -Iout/gen/metal examples/compiled/metal.mm \
 target/compiled-metal
 ```
 
-也可以把 `-Iout/gen/metal` 换成 `-Iout/gen/affine` 或预编译包中的 `-Iout/direct/affine`。输出为 `0 0 1 5 11`。下面是放进现有编码器的完整函数。调用前按 `slot_bytes` 分配缓冲，写入 `inputs[0].slot` 对应的缓冲，并在初始化阶段调用 `make_pipelines`。
+You can replace `-Iout/gen/metal` with `-Iout/gen/affine` or the bundle's `-Iout/direct/affine`. The expected output is `0 0 1 5 11`. Here is a complete function for an existing encoder. Allocate buffers according to `slot_bytes`, write input to the buffer at `inputs[0].slot` and call `make_pipelines` at initialization.
 
 ```cpp
 #import "affine.metal.hpp"
@@ -70,11 +70,11 @@ void encode_affine(id<MTLComputeCommandEncoder> encoder,
 }
 ```
 
-输出位于 `buffers[op::output_slot]`。可以继续让下一个算子使用它。只有 CPU 要读取结果时才需等命令完成，独立示例为打印结果执行了等待。默认使用串行计算编码器与跟踪依赖的资源。`encode` 按每个内核设置管线、缓冲区、动态线程组内存和派发大小。生成的辅助函数编译内嵌 MSL，应用也可以自行缓存已创建的管线。
+`buffers[op::output_slot]` holds the result and can feed another operator. Wait for completion only for CPU readback, as the standalone example does to print its output. The example assumes a serial compute encoder and tracked resources. For each kernel, `encode` sets the pipeline, buffers, dynamic threadgroup memory and dispatch size. The generated helper compiles embedded MSL. Cache the resulting pipelines in the application.
 
 ## OpenGL
 
-[完整图片示例](../examples/compiled/opengl.cpp) 用 CGL 创建 macOS OpenGL 4.1 上下文，绘制一张 [渐变图](../examples/gradient.ff)。窗口系统和上下文属于宿主。移植到其他平台时，在生成的头文件之前包含自己的 GL 加载器，并在当前线程绑定上下文。
+The [complete image example](../examples/compiled/opengl.cpp) creates a macOS OpenGL 4.1 context using CGL and draws a [gradient](../examples/gradient.ff). The host owns the context and window system. On another platform, include your GL loader before the generated header and make a context current on the calling thread.
 
 ```sh
 target/release/ffgpu compile examples/gradient.ff --size 640x360 -t opengl --cpp gradient -o out/gen/gradient
@@ -83,9 +83,9 @@ clang++ -O2 -std=c++17 -Iout/gen/gradient examples/compiled/opengl.cpp \
 target/compiled-opengl
 ```
 
-示例打印 `640 x 360, first pixel 0 0 89 255`。在现有绘制循环中，先创建一次 `auto program = ff_gradient::opengl::make_program(ff_gradient::opengl::picture)`。绑定输出尺寸的 RGBA8 帧缓冲，传入一个空 VAO，然后调用 `ff_gradient::opengl::encode(program, vao, {})`。带输入的滤镜把最后一个参数换成纹理数组，按 `inputs` 的顺序传入。生成的函数会设置绘制所需的 GL 状态，后续绘制按应用需要恢复。
+Expect `640 x 360, first pixel 0 0 89 255`. For an existing render loop, create `auto program = ff_gradient::opengl::make_program(ff_gradient::opengl::picture)` once. Bind an output-sized RGBA8 framebuffer and use an empty VAO. Call `ff_gradient::opengl::encode(program, vao, {})`. For filters, pass a texture array in `inputs` order as the last argument. The helper sets GL draw state. Restore any state needed by subsequent draws.
 
-**计算着色器需要 OpenGL 4.3**。macOS 的系统 OpenGL 4.1 能执行图片和 3D，算子可使用 Metal 或 Vulkan。以下函数供已有 OpenGL 4.3 上下文和函数加载器的项目使用。初始化时为每个 `kernels[i]` 调用 `make_program`，用 `slot_bytes` 指定的字节数分配 SSBO。
+**Compute shaders require OpenGL 4.3.** The system OpenGL 4.1 on macOS runs images and 3D. Use Metal or Vulkan for compute there. This function requires an existing OpenGL 4.3 context and loader. At initialization call `make_program` for each `kernels[i]` and allocate SSBOs with the sizes in `slot_bytes`.
 
 ```cpp
 #include "affine.opengl.hpp"
@@ -96,13 +96,13 @@ void run_affine(const op::Pipelines& programs, const op::Buffers& buffers) {
 }
 ```
 
-生成代码按阶段绑定 SSBO、调用 `glDispatchCompute` 并插入存储和缓冲区更新屏障。若下游以其他用途使用输出，按下一种访问方式补充相应的屏障。
+Generated code binds SSBOs, calls `glDispatchCompute` and inserts storage and buffer update barriers at each stage. For other output uses, add barriers appropriate to the next access.
 
 ## Vulkan
 
-在[在线试写](https://jamyw7g.github.io/ffgpu/#playground)中将默认算子编译为 Vulkan，把 ZIP 的内容解压到 `out/gen/affine/`，即可使用下方的示例。头文件名为 `affine.vulkan.hpp`，其中已嵌入 SPIR-V。请先创建 `target` 输出目录。
+To use the [playground](https://jamyw7g.github.io/ffgpu/#playground), compile the default compute example for Vulkan and extract the ZIP into `out/gen/affine/`. The generated `affine.vulkan.hpp` includes the SPIR-V. Create the `target` output directory before building the example below.
 
-[完整 Vulkan 示例](../examples/compiled/vulkan.cpp) 使用 Vulkan-Hpp 创建设备和资源，生成的头文件本身只依赖 Vulkan C 头文件。示例要求 Vulkan 1.1 和可用的计算队列。设置 `VULKAN_SDK` 指向包含 `include` 和 `lib` 的目录。系统已能找到 Vulkan 头文件和库时，可以省去这两个搜索路径和 `rpath`。
+The [complete Vulkan example](../examples/compiled/vulkan.cpp) uses Vulkan-Hpp to create devices and resources. The generated header itself needs only the Vulkan C headers. The example requires Vulkan 1.1 and a compute queue. Set `VULKAN_SDK` to a directory containing `include` and `lib`. Omit the two search paths and `rpath` if Vulkan is already on the system paths.
 
 ```sh
 clang++ -O2 -std=c++17 -Iout/gen/affine -I"$VULKAN_SDK/include" examples/compiled/vulkan.cpp \
@@ -110,13 +110,13 @@ clang++ -O2 -std=c++17 -Iout/gen/affine -I"$VULKAN_SDK/include" examples/compile
 target/compiled-vulkan
 ```
 
-macOS 需要可用的 Vulkan Loader 和 MoltenVK。macOS arm64 包提供了已编译的例子和运行库，直接运行 `scripts/ffgpu-vulkan compiled`。输出同样为 `0 0 1 5 11`。
+On macOS, configure a Vulkan Loader and MoltenVK. The macOS arm64 bundle includes a built example and runtime libraries. Run `scripts/ffgpu-vulkan compiled` and expect `0 0 1 5 11`.
 
-每个内核对应一个管线、布局和描述符集。`shader.code` 是对齐的 SPIR-V，`shader.bytes` 是字节数，`shader.entry` 是入口。创建或替换缓冲时调用 `ff_affine::vulkan::update(device, pipelines, buffers)`，录制时调用 `ff_affine::vulkan::encode(cmd, pipelines)`。代码处理内核之间的依赖，应用负责前序上传、后续读取、跨队列同步以及图像布局切换。
+Each kernel has a pipeline, a layout and a descriptor set. `shader.code` is aligned SPIR-V, `shader.bytes` is its size and `shader.entry` is its entry point. Call `ff_affine::vulkan::update(device, pipelines, buffers)` after creating or replacing buffers. Record commands with `ff_affine::vulkan::encode(cmd, pipelines)`. The helper handles dependencies between kernels. The application handles uploads, downstream reads, cross-queue synchronization and image layout transitions.
 
 ## D3D12
 
-[完整 D3D12 示例](../examples/compiled/d3d12.cpp)直接使用 DXIL。在 Visual Studio x64 开发者命令提示符中运行。自行导出时需要把 `dxc.exe` 加入 `PATH`。
+The [complete D3D12 example](../examples/compiled/d3d12.cpp) consumes DXIL directly. Use a Visual Studio x64 developer command prompt. Add `dxc.exe` to `PATH` to export your own program.
 
 ```bat
 target\release\ffgpu.exe compile examples\affine.ff -t d3d --cpp affine --dxc dxc -o out\gen\d3d
@@ -125,9 +125,9 @@ target\release\compiled-d3d12.exe
 target\release\compiled-d3d12.exe --warp
 ```
 
-使用预编译头文件时直接运行 `scripts\build-native.cmd --compiled`。Windows x64 包也附有可执行文件。示例需要 Shader Model 6.0，`--warp` 选择软件设备。
+With precompiled headers run `scripts\build-native.cmd --compiled`. The Windows x64 bundle includes an executable. The example requires Shader Model 6.0. Use `--warp` to select the software device.
 
-每个内核可用 `root_parameter` 创建根描述符，按绑定顺序提供 SRV 和 UAV。将当前资源状态传入 `encode(list, pipelines, buffers, states)`，函数会记录转换、UAV 屏障和派发，并更新 `states`。省略 `--dxc` 时，头文件提供 HLSL 和目标配置，宿主需自行编译。示例在编译期检查是否已有 DXIL，避免误用。已完成交叉链接和 DXC 校验，D3D12 与 WARP 尚未在 Windows 上实跑。
+Use `root_parameter` for each kernel to create root descriptors and supply SRVs and UAVs in binding order. Pass current resource states to `encode(list, pipelines, buffers, states)`. It records transitions, UAV barriers and dispatches and updates `states`. Without `--dxc` the header supplies HLSL and target profiles for host compilation. The sample checks for DXIL at compile time. Cross-linking and DXC checks passed. Windows execution on D3D12 hardware and WARP is still unverified.
 
 ## WebGPU
 
@@ -136,7 +136,7 @@ target/release/ffgpu compile examples/affine.ff -t webgpu -o out/gen/web
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-在支持 WebGPU 的浏览器中打开 `http://127.0.0.1:8000/`，在开发者控制台运行下面的代码。使用预编译包时把路径改成 `./out/direct/affine/program.mjs`。
+Open `http://127.0.0.1:8000/` in a WebGPU-capable browser and run this code in the developer console. For the precompiled bundle change the path to `./out/direct/affine/program.mjs`.
 
 ```js
 const {load} = await import("./out/gen/web/program.mjs");
@@ -153,11 +153,11 @@ try {
 }
 ```
 
-已有 `GPUDevice` 时直接传入 `load(device)`，在应用退出时统一释放设备。Node 或虚拟文件系统可传 `load(device, readBytes)`，其中读取器接收 URL，异步返回字节。见 [三种程序的模块测试](../tests/modules.mjs)。要在浏览器里直接执行 `.ff`，使用 [WebAssembly SDK](integration.md#webgpu)。
+Pass an existing `GPUDevice` to `load(device)` and release the device when the app shuts down. Node and virtual file systems can use `load(device, readBytes)`. The reader takes a URL and returns bytes asynchronously. See the [module tests for all three program kinds](../tests/modules.mjs). To run `.ff` source directly in the browser, use the [WebAssembly SDK](integration.md#webgpu).
 
-## 3D 场景
+## 3D scenes
 
-[Metal 场景](../examples/compiled/scene.mm)和 [OpenGL 场景](../examples/compiled/scene_gl.mm)把 [studio.ff](../examples/studio.ff) 的网格、常量和材质纹理上传到已有设备，创建颜色与深度附件并完成抗锯齿合成。两个应用使用同一套二进制资源，分别输出一张 PNG 和一份逐行排列的小端 `f32` 深度文件。
+The [Metal](../examples/compiled/scene.mm) and [OpenGL](../examples/compiled/scene_gl.mm) scene examples upload meshes, constants and material textures from [studio.ff](../examples/studio.ff) to an existing device, create color and depth attachments and resolve antialiasing. Both consume the same binary resources and write a PNG and a row-major little-endian `f32` depth file.
 
 ```sh
 target/release/ffgpu compile examples/studio.ff -t metal,opengl --cpp studio --size 1280x768 --aa 4 -o out/gen/studio
@@ -170,21 +170,21 @@ clang++ -O2 -std=c++17 -fobjc-arc -Iout/gen/studio examples/compiled/scene_gl.mm
 target/compiled-scene-gl out/gen/studio out/studio-gl.png out/studio-gl.f32
 ```
 
-本例执行 9 次索引绘制，内部附件为 2560×1536，最终输出为 1280×768。宿主需要部署 `*.vertices`、`*.indices`、`*.uniform`、`*.rgba` 四类资源。每种原生目标的头文件都包含以下信息。
+The example issues nine indexed draws into 2560×1536 attachments and outputs 1280×768. Deploy `*.vertices`, `*.indices`, `*.uniform` and `*.rgba`. Each native target header includes the following information.
 
-1. `programs` 包含顶点与片元着色器，也包括用户写的自定义着色器。`attributes` 和 `vertex_stride` 定义顶点布局，索引为 32 位无符号整数。
-2. `meshes`、`textures`、`draws` 标明文件、尺寸和绘制顺序。按 `draws` 依次设置相应管线和资源，调用 `encode_draw`。保留透明物体的顺序以及每次绘制的 `blend`、`depth_write` 状态。
-3. 先按 `raster_width`、`raster_height` 分配 RGBA8 和 Depth32Float。`needs_resolve` 为真时，转入输出尺寸的第二个绘制阶段，调用 `encode_resolve` 平均颜色并保留最近深度。单采样和多采样复用同一段宿主代码。
-4. 交互场景应复用管线和网格，按帧更新常量。头文件中 `uniform_offsets::time`、`uniform_offsets::model` 和 `uniform_offsets::view_projection` 是相对每次绘制常量起点的字节偏移。完整布局和纹理绑定见 [3D 资源布局](scene.md)。示例为保存文件才读回结果，实时渲染可直接使用 GPU 纹理。
+1. `programs` holds vertex and fragment shaders including custom ones. `attributes` and `vertex_stride` specify the vertex layout. Indices are unsigned 32-bit integers.
+2. `meshes`, `textures` and `draws` give filenames, sizes and draw order. Iterate over `draws`, set the pipeline and resources and call `encode_draw`. Preserve transparent object order and the `blend` and `depth_write` settings per draw.
+3. Allocate RGBA8 and Depth32Float at `raster_width` by `raster_height`. When `needs_resolve` is true, start a second pass at the output dimensions and call `encode_resolve` to average colors and retain the nearest depth. The same host path handles single sampling and supersampling.
+4. Reuse pipelines and meshes for interactive scenes and update constants per frame. `uniform_offsets::time`, `uniform_offsets::model` and `uniform_offsets::view_projection` are byte offsets relative to each draw's constants. See [3D resources](scene.md) for the full layout and texture bindings. The examples read back to save files. A renderer can consume GPU textures directly.
 
-## 调优与验证
+## Tuning and validation
 
 ```sh
 target/release/ffgpu bench examples/linear.ff --device metal --samples 11 -t metal --cpp linear -o out/tuned
 ```
 
-编译器离线选择静态方案。`bench` 在设备上验证不同算子候选，按实测结果生成主方案。不同芯片、形状和驱动可能有不同选择。`--variants` 将可用备选写入清单，生成的 C++ 头文件使用主方案，避免在应用启动时重复搜索。
+Offline compilation chooses a static plan. `bench` checks compute candidates on the device and selects a primary plan from measurements. Results vary with chips, shapes and drivers. `--variants` writes alternatives into the manifest. Generated C++ headers use the primary plan to avoid repeating the search at startup.
 
-- 算子的 `slot_bytes` 是每个槽位需要的字节数。`inputs` 中若 `literal` 非空，从该地址复制 `count` 个 `float`，其他输入按 `name` 由调用者提供。`output_shape`、`output_slot` 和 `output_bytes` 描述结果，别假设输出总是最后一个缓冲。
-- macOS 在根目录执行 [`scripts/check-compiled`](../scripts/check-compiled) 重新生成头文件、编译和运行原生样例。配置了 Vulkan SDK 和驱动时可追加 `--vulkan`。设置 `FFGPU=target/compiler/release/ffgpu` 可以只使用纯编译器。
-- [多阶段测试](../tests/compiled.mm) 为矩阵乘法和 softmax 填入字面量，在同一个命令缓冲中连接两幅图片，并核对结果。Windows 使用 `scripts\check-d3d12.cmd`，WebGPU 使用 `node tests/modules.mjs`。完整验证范围见 [测试说明](validation.md)。
+- `slot_bytes` specifies the capacity per slot. For each `inputs` entry with a non-null `literal`, copy `count` floats from that address. The caller supplies other inputs by `name`. Read `output_shape`, `output_slot` and `output_bytes` to locate the result. The output slot can be anywhere.
+- On macOS, run [`scripts/check-compiled`](../scripts/check-compiled) from the project root to regenerate headers and build and run native samples. Add `--vulkan` with an SDK and driver installed. Set `FFGPU=target/compiler/release/ffgpu` to use the compiler-only binary.
+- The [multi-stage test](../tests/compiled.mm) loads literals for matrix multiplication and softmax, connects two image passes in one command buffer and checks the results. On Windows use `scripts\check-d3d12.cmd`. For WebGPU use `node tests/modules.mjs`. See [validation](validation.md) for full coverage.
