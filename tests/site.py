@@ -74,16 +74,18 @@ def main():
     with TemporaryDirectory() as tmp:
         subprocess.run(["node", "--input-type=module", "-e", """
           import {readFile,writeFile} from "node:fs/promises";
-          import {Compiler} from "./out/site/browser/ffgpu.mjs";
           import {archive} from "./out/site/archive.mjs";
-          const c = await Compiler.create({readBytes:readFile});
+          // Exercise the deployed worker and its exact module naming options.
+          let reply;
+          globalThis.self = {postMessage: data => { reply = data; }};
+          globalThis.fetch = async url => new Response(await readFile(url));
+          await import("./out/site/compiler.mjs");
           for (const [name,source] of Object.entries(JSON.parse(process.argv[1]))) {
             for (const target of ["webgpu","vulkan","opengl","metal","d3d"]) {
-              const opts = {target};
-              if (target !== "webgpu") opts.cpp = "demo";
-              if (name !== "affine") opts.size = [640,360];
-              const p = c.compile(source,opts);
-              const zip = await archive(p.files).arrayBuffer();
+              reply = null;
+              await self.onmessage({data:{name, source, target, graphics:name !== "affine", run:false}});
+              if (!reply?.program) throw new Error(reply?.error || "Failed to compile sample");
+              const zip = await archive(reply.program.files).arrayBuffer();
               await writeFile(process.argv[2]+"/"+name+"-"+target+".zip", new Uint8Array(zip));
             }
           }""", json.dumps(samples), tmp], cwd=ROOT, check=True)
@@ -96,8 +98,11 @@ def main():
                 manifest = json.loads(bundle.read("manifest.json"))
                 assert manifest["targets"] == [target]
                 assert manifest["kind"] == {"affine": "compute", "sky": "render", "rim": "scene"}[name]
-                host = "program.mjs" if target == "webgpu" else f"demo.{target}.hpp"
-                assert len(bundle.read(host)) > 0
+                host = "program.mjs" if target == "webgpu" else f"{name}.{target}.hpp"
+                content = bundle.read(host)
+                assert content
+                if target != "webgpu":
+                    assert f"namespace ff_{name}::{target}".encode() in content
     print(f"Both homepages, {len(chapters)} chapters and {len(archives)} native packages passed.")
 
 

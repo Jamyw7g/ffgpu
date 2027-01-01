@@ -49,6 +49,8 @@ target/compiler/release/ffgpu compile examples/affine.ff -t all --cpp affine -o 
 
 The [complete Objective-C++ compute example](../examples/compiled/metal.mm) uses system Metal and Foundation. On macOS, run these commands from the repository root.
 
+To skip the Rust build, open the [playground](https://jamyw7g.github.io/ffgpu/en.html#playground), compile the default compute example for Metal and download the ZIP. Extract `affine.metal.hpp` and its companion files into `out/gen/metal/`, run `mkdir -p target` and start with the `clang++` command below.
+
 ```sh
 target/release/ffgpu compile examples/affine.ff -t metal --cpp affine -o out/gen/metal
 clang++ -O2 -std=c++17 -fobjc-arc -Iout/gen/metal examples/compiled/metal.mm \
@@ -97,6 +99,8 @@ void run_affine(const op::Pipelines& programs, const op::Buffers& buffers) {
 Generated code binds SSBOs, calls `glDispatchCompute` and inserts storage and buffer update barriers at each stage. For other output uses, add barriers appropriate to the next access.
 
 ## Vulkan
+
+To use the [playground](https://jamyw7g.github.io/ffgpu/en.html#playground), compile the default compute example for Vulkan and extract the ZIP into `out/gen/affine/`. The generated `affine.vulkan.hpp` includes the SPIR-V. Create the `target` output directory before building the example below.
 
 The [complete Vulkan example](../examples/compiled/vulkan.cpp) uses Vulkan-Hpp to create devices and resources. The generated header itself needs only the Vulkan C headers. The example requires Vulkan 1.1 and a compute queue. Set `VULKAN_SDK` to a directory containing `include` and `lib`. Omit the two search paths and `rpath` if Vulkan is already on the system paths.
 

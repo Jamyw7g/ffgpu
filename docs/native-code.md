@@ -49,6 +49,8 @@ target/compiler/release/ffgpu compile examples/affine.ff -t all --cpp affine -o 
 
 [完整的 Objective-C++ 算子](../examples/compiled/metal.mm)使用系统 Metal 和 Foundation。macOS 在项目根目录执行以下命令。
 
+也可以在[在线试写](https://jamyw7g.github.io/ffgpu/#playground)中选择默认算子和 Metal，点击编译并下载 ZIP。把 `affine.metal.hpp` 等文件解压到 `out/gen/metal/`，用 `mkdir -p target` 准备输出目录，从下方的 `clang++` 命令开始执行。无需安装 Rust。
+
 ```sh
 target/release/ffgpu compile examples/affine.ff -t metal --cpp affine -o out/gen/metal
 clang++ -O2 -std=c++17 -fobjc-arc -Iout/gen/metal examples/compiled/metal.mm \
@@ -97,6 +99,8 @@ void run_affine(const op::Pipelines& programs, const op::Buffers& buffers) {
 生成代码按阶段绑定 SSBO、调用 `glDispatchCompute` 并插入存储和缓冲区更新屏障。若下游以其他用途使用输出，按下一种访问方式补充相应的屏障。
 
 ## Vulkan
+
+在[在线试写](https://jamyw7g.github.io/ffgpu/#playground)中将默认算子编译为 Vulkan，把 ZIP 的内容解压到 `out/gen/affine/`，即可使用下方的示例。头文件名为 `affine.vulkan.hpp`，其中已嵌入 SPIR-V。请先创建 `target` 输出目录。
 
 [完整 Vulkan 示例](../examples/compiled/vulkan.cpp) 使用 Vulkan-Hpp 创建设备和资源，生成的头文件本身只依赖 Vulkan C 头文件。示例要求 Vulkan 1.1 和可用的计算队列。设置 `VULKAN_SDK` 指向包含 `include` 和 `lib` 的目录。系统已能找到 Vulkan 头文件和库时，可以省去这两个搜索路径和 `rpath`。
 
