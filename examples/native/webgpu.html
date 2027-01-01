@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFGPU · WebGPU package viewer</title>
+<style>
+* { box-sizing:border-box }
+body { background:#f6f6f1; color:#143633; font:15px/1.5 system-ui,sans-serif; margin:0 }
+main { width:min(1120px,93vw); margin:clamp(16px,4vw,48px) auto }
+header,nav,footer { display:flex; align-items:center; flex-wrap:wrap; gap:10px; justify-content:space-between }
+h1 { font-size:21px; letter-spacing:-.04em; margin:0 }
+h1 span { color:#54716a; font-weight:500; margin-left:8px; font-size:16px }
+a,button { font:inherit; color:inherit; padding:7px 12px; border:1px solid #bfcdc6; border-radius:8px;
+           background:transparent; text-decoration:none; cursor:pointer }
+a:hover,button:hover { border-color:currentColor }
+a[aria-current] { background:#174a44; color:white; border-color:#174a44 }
+canvas { display:block; width:100%; max-height:73vh; object-fit:contain; background:#10292b;
+         border-radius:14px; margin:18px 0 }
+[hidden] { display:none }
+p { margin:0; color:#49605c; overflow-wrap:anywhere }
+#error { color:#9e341b; margin-top:24px }
+@media(max-width:560px) { nav{gap:5px} a{font-size:14px;padding:6px 9px} }
+</style>
+<main>
+  <header>
+    <h1>FFGPU <span>WebGPU</span></h1>
+    <nav aria-label="Exported scenes">
+      <a href="?scene=studio-shaders">Still life</a>
+      <a href="?scene=wave-shaders">Waves</a>
+      <a href="?scene=triangle">Triangle</a>
+    </nav>
+  </header>
+  <p id="error" role="alert" hidden></p>
+  <canvas hidden aria-label="Live rendering from exported WGSL"></canvas>
+  <footer>
+    <p id="info" role="status">Loading the scene package…</p>
+    <button id="play" hidden>Play</button>
+  </footer>
+</main>
+<script type="module">
+import {requestGraphicsDevice} from "../../runtime/render.mjs";
+import {loadScene} from "../../runtime/scene.mjs";
+
+const name = new URL(location.href).searchParams.get("scene") || "studio-shaders";
+const info = document.querySelector("#info"), error = document.querySelector("#error");
+const canvas = document.querySelector("canvas"), play = document.querySelector("#play");
+const link = [...document.links].find(a=>a.search === "?scene=" + name);
+link?.setAttribute("aria-current","page");
+
+let scene, device, frame;
+function stop() {
+  cancelAnimationFrame(frame);
+  scene?.destroy();
+  scene = undefined;
+  device?.destroy();
+  device = undefined;
+}
+function fail(message) {
+  stop();
+  play.hidden = canvas.hidden = true;
+  info.textContent = "Serve the project root on localhost and check that the package includes WebGPU.";
+  error.textContent = message;
+  error.hidden = false;
+}
+
+try {
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw Error("Choose a directory directly under out/");
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw Error("No WebGPU adapter available");
+  device = await requestGraphicsDevice(adapter);
+  device.lost.then(event => { if (event.reason !== "destroyed") fail("Device lost. Reload the page."); });
+  device.addEventListener("uncapturederror", event => fail(event.error.message));
+  scene = await loadScene(device, "../../out/" + name + "/manifest.json");
+  canvas.width = scene.width;
+  canvas.height = scene.height;
+  const context = canvas.getContext("webgpu");
+  context.configure({device, format:"rgba8unorm", alphaMode:"opaque"});
+
+  // Draw directly to the current surface texture. No CPU readback is needed.
+  canvas.hidden = false;
+  scene.draw(context.getCurrentTexture());
+  info.textContent = [name, scene.width+" × "+scene.height, scene.stats.draws+(scene.stats.draws===1?" draw":" draws"),
+    scene.stats.triangles.toLocaleString("en-US")+(scene.stats.triangles===1?" triangle":" triangles"), scene.report.selected].join(" · ");
+
+  let seconds = scene.initialTime, last = 0;
+  function tick(now) {
+    if (!scene) return;
+    seconds += (now-last)/1000;
+    last = now;
+    scene.setTime(seconds);
+    scene.draw(context.getCurrentTexture());
+    frame = requestAnimationFrame(tick);
+  }
+  play.hidden = !scene.animated;
+  play.onclick = () => {
+    if (frame !== undefined) {
+      cancelAnimationFrame(frame);
+      frame = undefined;
+      play.textContent = "Play";
+    } else {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+      play.textContent = "Pause";
+    }
+  };
+  window.addEventListener("pagehide",event => { if (!event.persisted) stop(); });
+} catch (e) { fail(e.message); }
+</script>
+</html>

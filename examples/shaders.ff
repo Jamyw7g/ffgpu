@@ -1,0 +1,6 @@
+# Emit clip coordinates in the vertex stage and read interpolated values and depth in the fragment stage.
+background(rgb8(15, 18, 39))
+a = triangle([-.84,-.8,.38], [.84,-.8,.38], [0,.85,.38])
+vertex = vec4(position, 1)
+fragment = mix([.1,.76,.84], [1,.28,.16], varying.x) * (1-depth*.4)
+draw(a, varying=uv, discard=length(varying.xy-.5) < .105)

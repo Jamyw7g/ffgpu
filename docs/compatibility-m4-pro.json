@@ -1,0 +1,262 @@
+{
+  "version": "ffgpu 0.3.2",
+  "system": "Darwin",
+  "machine": "arm64",
+  "size": "321x197",
+  "targets": [
+    "opengl",
+    "vulkan",
+    "d3d",
+    "metal",
+    "webgpu"
+  ],
+  "inputs": {
+    "affine": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "attention": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "ball": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "boat": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "depth": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "dot": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "edges": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "gemm": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "gradient": {
+      "kind": "render",
+      "pictures": 0
+    },
+    "hello": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "ink": {
+      "kind": "render",
+      "pictures": 1
+    },
+    "layers": {
+      "kind": "render",
+      "pictures": 2
+    },
+    "lens": {
+      "kind": "render",
+      "pictures": 1
+    },
+    "linear": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "map": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "mono": {
+      "kind": "render",
+      "pictures": 1
+    },
+    "normalize": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "paint": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "portrait": {
+      "kind": "render",
+      "pictures": 1
+    },
+    "poster": {
+      "kind": "render",
+      "pictures": 1
+    },
+    "predict": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "shaders": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "softmax": {
+      "kind": "compute",
+      "pictures": 0
+    },
+    "studio": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "sunset": {
+      "kind": "render",
+      "pictures": 0
+    },
+    "tiles": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "transparency": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "vase": {
+      "kind": "scene",
+      "pictures": 0
+    },
+    "wave": {
+      "kind": "scene",
+      "pictures": 0
+    }
+  },
+  "devices": {
+    "metal": {
+      "name": "Apple M4 Pro",
+      "passed": {
+        "compute": [
+          "affine",
+          "attention",
+          "dot",
+          "edges",
+          "gemm",
+          "hello",
+          "linear",
+          "map",
+          "normalize",
+          "predict",
+          "softmax"
+        ],
+        "render": [
+          "gradient",
+          "ink",
+          "layers",
+          "lens",
+          "mono",
+          "portrait",
+          "poster",
+          "sunset"
+        ],
+        "scene": [
+          "ball",
+          "boat",
+          "depth",
+          "paint",
+          "shaders",
+          "studio",
+          "tiles",
+          "transparency",
+          "vase",
+          "wave"
+        ]
+      },
+      "skipped": []
+    },
+    "vulkan": {
+      "name": "Apple M4 Pro",
+      "passed": {
+        "compute": [
+          "affine",
+          "attention",
+          "dot",
+          "edges",
+          "gemm",
+          "hello",
+          "linear",
+          "map",
+          "normalize",
+          "predict",
+          "softmax"
+        ],
+        "render": [
+          "gradient",
+          "ink",
+          "layers",
+          "lens",
+          "mono",
+          "portrait",
+          "poster",
+          "sunset"
+        ],
+        "scene": [
+          "ball",
+          "boat",
+          "depth",
+          "paint",
+          "shaders",
+          "studio",
+          "tiles",
+          "transparency",
+          "vase",
+          "wave"
+        ]
+      },
+      "skipped": []
+    },
+    "opengl": {
+      "name": "OpenGL Apple M4 Pro 4.1 Metal - 91.7",
+      "passed": {
+        "compute": [],
+        "render": [
+          "gradient",
+          "ink",
+          "layers",
+          "lens",
+          "mono",
+          "portrait",
+          "poster",
+          "sunset"
+        ],
+        "scene": [
+          "ball",
+          "boat",
+          "depth",
+          "paint",
+          "shaders",
+          "studio",
+          "tiles",
+          "transparency",
+          "vase",
+          "wave"
+        ]
+      },
+      "skipped": [
+        "affine",
+        "attention",
+        "dot",
+        "edges",
+        "gemm",
+        "hello",
+        "linear",
+        "map",
+        "normalize",
+        "predict",
+        "softmax"
+      ]
+    }
+  },
+  "errors": [],
+  "exports": {
+    "compute": 11,
+    "scene": 10,
+    "render": 8
+  }
+}

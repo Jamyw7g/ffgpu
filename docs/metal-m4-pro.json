@@ -1,0 +1,2408 @@
+{
+  "linear": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched",
+              "static"
+            ],
+            "schedules": [
+              "packed-8x2"
+            ],
+            "timing": {
+              "batch": 26,
+              "max_us": 40.536846153846156,
+              "median_us": 30.145846153846154,
+              "min_us": 29.33653846153846,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline"
+            ],
+            "schedules": [
+              "direct-8x1"
+            ],
+            "timing": {
+              "batch": 26,
+              "max_us": 272.40546153846157,
+              "median_us": 238.7403846153846,
+              "min_us": 223.7099230769231,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 27,
+        "max_us": 37.58177777777777,
+        "median_us": 29.962962962962962,
+        "min_us": 29.01233333333333,
+        "samples": 11
+      },
+      "inputs": {
+        "b": [
+          256
+        ],
+        "w": [
+          512,
+          256
+        ],
+        "x": [
+          256,
+          512
+        ]
+      },
+      "output": [
+        256,
+        256
+      ],
+      "prepare_ms": 325.061583,
+      "run_readback_ms": 0.204917,
+      "slot_bytes": [
+        524288,
+        524288,
+        1024,
+        262144
+      ],
+      "stages": [
+        {
+          "baseline": "direct-8x1",
+          "kind": "matmul",
+          "rejected": [],
+          "selected": "packed-8x2",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "direct-8x1",
+              "timing": {
+                "batch": 3,
+                "max_us": 1069.1526666666666,
+                "median_us": 459.722,
+                "min_us": 230.19433333333333,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "packed-8x2",
+              "timing": {
+                "batch": 3,
+                "max_us": 619.0556666666668,
+                "median_us": 52.77766666666667,
+                "min_us": 33.208333333333336,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "packed-8x4",
+              "timing": {
+                "batch": 3,
+                "max_us": 692.875,
+                "median_us": 56.139,
+                "min_us": 34.65266666666667,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "packed-16x1",
+              "timing": {
+                "batch": 3,
+                "max_us": 425.76399999999995,
+                "median_us": 158.44466666666668,
+                "min_us": 88.361,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "packed-8x8",
+              "timing": {
+                "batch": 3,
+                "max_us": 205.0,
+                "median_us": 100.75,
+                "min_us": 41.611,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "vec4-8x4",
+              "timing": {
+                "batch": 3,
+                "max_us": 436.8333333333333,
+                "median_us": 200.30533333333335,
+                "min_us": 99.04166666666667,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "vec4-16x2",
+              "timing": {
+                "batch": 3,
+                "max_us": 938.389,
+                "median_us": 234.75,
+                "min_us": 96.861,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "vec4-8x1",
+              "timing": {
+                "batch": 3,
+                "max_us": 478.38899999999995,
+                "median_us": 175.69433333333333,
+                "min_us": 92.81933333333335,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "tiled-16x2",
+              "timing": {
+                "batch": 3,
+                "max_us": 496.2083333333333,
+                "median_us": 207.34733333333335,
+                "min_us": 106.472,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "tiled-8x4",
+              "timing": {
+                "batch": 3,
+                "max_us": 787.5833333333334,
+                "median_us": 154.02766666666668,
+                "min_us": 82.597,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "tiled-16x1",
+              "timing": {
+                "batch": 3,
+                "max_us": 1538.3333333333333,
+                "median_us": 490.7083333333333,
+                "min_us": 249.222,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "direct-8x2",
+              "timing": {
+                "batch": 3,
+                "max_us": 1089.0,
+                "median_us": 145.33333333333334,
+                "min_us": 89.93066666666668,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "tiled-8x1",
+              "timing": {
+                "batch": 3,
+                "max_us": 1315.5833333333333,
+                "median_us": 481.7223333333334,
+                "min_us": 286.5276666666667,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 4,
+          "max_us": 530.15625,
+          "median_us": 229.28125,
+          "min_us": 228.323,
+          "samples": 11
+        },
+        {
+          "batch": 3,
+          "max_us": 420.0416666666667,
+          "median_us": 309.236,
+          "min_us": 306.5693333333333,
+          "samples": 11
+        },
+        {
+          "batch": 4,
+          "max_us": 314.71875,
+          "median_us": 229.073,
+          "min_us": 227.70825,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 29,
+          "max_us": 71.8103448275862,
+          "median_us": 29.40948275862069,
+          "min_us": 28.765793103448274,
+          "samples": 11
+        },
+        {
+          "batch": 15,
+          "max_us": 35.858333333333334,
+          "median_us": 34.022200000000005,
+          "min_us": 30.258333333333333,
+          "samples": 11
+        },
+        {
+          "batch": 26,
+          "max_us": 38.463153846153844,
+          "median_us": 29.98876923076923,
+          "min_us": 28.86376923076923,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 27,
+          "max_us": 44.02622222222222,
+          "median_us": 30.09722222222222,
+          "min_us": 29.186740740740742,
+          "samples": 11
+        },
+        {
+          "batch": 29,
+          "max_us": 36.40803448275862,
+          "median_us": 29.596241379310346,
+          "min_us": 28.984172413793104,
+          "samples": 11
+        },
+        {
+          "batch": 27,
+          "max_us": 47.083333333333336,
+          "median_us": 42.85648148148148,
+          "min_us": 30.6327037037037,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 229.28125,
+      "off": 29.98876923076923,
+      "auto": 30.09722222222222
+    }
+  },
+  "gemm": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched",
+              "static"
+            ],
+            "schedules": [
+              "packed-8x8"
+            ],
+            "timing": {
+              "batch": 10,
+              "max_us": 109.5291,
+              "median_us": 82.26660000000001,
+              "min_us": 81.3084,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline"
+            ],
+            "schedules": [
+              "direct-8x1"
+            ],
+            "timing": {
+              "batch": 10,
+              "max_us": 1078.2916,
+              "median_us": 869.125,
+              "min_us": 833.9042,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 10,
+        "max_us": 105.35,
+        "median_us": 81.70410000000001,
+        "min_us": 80.5917,
+        "samples": 11
+      },
+      "inputs": {
+        "a": [
+          512,
+          512
+        ],
+        "b": [
+          512,
+          512
+        ]
+      },
+      "output": [
+        512,
+        512
+      ],
+      "prepare_ms": 613.111,
+      "run_readback_ms": 0.35325,
+      "slot_bytes": [
+        1048576,
+        1048576,
+        1048576
+      ],
+      "stages": [
+        {
+          "baseline": "direct-8x1",
+          "kind": "matmul",
+          "rejected": [],
+          "selected": "packed-8x8",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "direct-8x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 1028.1547142857144,
+                "median_us": 879.25,
+                "min_us": 832.9464285714286,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "packed-8x8",
+              "timing": {
+                "batch": 7,
+                "max_us": 101.29171428571429,
+                "median_us": 81.744,
+                "min_us": 80.97028571428572,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "packed-8x4",
+              "timing": {
+                "batch": 7,
+                "max_us": 107.48214285714286,
+                "median_us": 105.76785714285714,
+                "min_us": 102.41071428571429,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "packed-8x2",
+              "timing": {
+                "batch": 7,
+                "max_us": 202.66671428571428,
+                "median_us": 177.125,
+                "min_us": 176.02385714285714,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "packed-16x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 490.02385714285714,
+                "median_us": 308.73214285714283,
+                "min_us": 305.26785714285717,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "vec4-8x4",
+              "timing": {
+                "batch": 7,
+                "max_us": 172.96428571428572,
+                "median_us": 130.19642857142858,
+                "min_us": 129.20228571428572,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "vec4-16x2",
+              "timing": {
+                "batch": 7,
+                "max_us": 223.29757142857144,
+                "median_us": 176.9702857142857,
+                "min_us": 175.375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "vec4-8x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 320.2022857142857,
+                "median_us": 275.2558571428571,
+                "min_us": 274.5,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "tiled-16x2",
+              "timing": {
+                "batch": 7,
+                "max_us": 439.14285714285717,
+                "median_us": 300.16657142857144,
+                "min_us": 297.7202857142857,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "tiled-8x4",
+              "timing": {
+                "batch": 7,
+                "max_us": 330.48814285714286,
+                "median_us": 156.64871428571428,
+                "min_us": 155.27385714285714,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "tiled-16x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 1133.5357142857142,
+                "median_us": 955.1131428571429,
+                "min_us": 942.8571428571429,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "direct-8x2",
+              "timing": {
+                "batch": 7,
+                "max_us": 345.57142857142856,
+                "median_us": 301.625,
+                "min_us": 300.0,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.4332275390625e-05,
+              "name": "tiled-8x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 1342.9285714285713,
+                "median_us": 1105.892857142857,
+                "min_us": 1052.6785714285713,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 1,
+          "max_us": 916.7090000000001,
+          "median_us": 832.375,
+          "min_us": 830.625,
+          "samples": 11
+        },
+        {
+          "batch": 1,
+          "max_us": 1121.125,
+          "median_us": 948.75,
+          "min_us": 891.291,
+          "samples": 11
+        },
+        {
+          "batch": 1,
+          "max_us": 1137.292,
+          "median_us": 1002.875,
+          "min_us": 951.292,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 10,
+          "max_us": 115.125,
+          "median_us": 81.4875,
+          "min_us": 80.82079999999999,
+          "samples": 11
+        },
+        {
+          "batch": 10,
+          "max_us": 117.60830000000001,
+          "median_us": 82.3709,
+          "min_us": 80.675,
+          "samples": 11
+        },
+        {
+          "batch": 4,
+          "max_us": 109.802,
+          "median_us": 107.35425000000001,
+          "min_us": 97.2085,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 10,
+          "max_us": 116.1125,
+          "median_us": 82.2334,
+          "min_us": 81.3542,
+          "samples": 11
+        },
+        {
+          "batch": 10,
+          "max_us": 87.3583,
+          "median_us": 84.3625,
+          "min_us": 81.4709,
+          "samples": 11
+        },
+        {
+          "batch": 9,
+          "max_us": 95.03711111111112,
+          "median_us": 87.99544444444444,
+          "min_us": 81.82411111111111,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 948.75,
+      "off": 82.3709,
+      "auto": 84.3625
+    }
+  },
+  "map": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "map-256x4"
+            ],
+            "timing": {
+              "batch": 4,
+              "max_us": 276.96875,
+              "median_us": 205.9375,
+              "min_us": 202.59375,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline"
+            ],
+            "schedules": [
+              "map-128x1"
+            ],
+            "timing": {
+              "batch": 4,
+              "max_us": 538.55225,
+              "median_us": 209.59375,
+              "min_us": 204.052,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "static"
+            ],
+            "schedules": [
+              "map-128x4"
+            ],
+            "timing": {
+              "batch": 4,
+              "max_us": 219.698,
+              "median_us": 210.08325,
+              "min_us": 201.60425,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 4,
+        "max_us": 510.896,
+        "median_us": 212.1145,
+        "min_us": 203.13525,
+        "samples": 11
+      },
+      "inputs": {
+        "x": [
+          4194304
+        ],
+        "y": [
+          4194304
+        ]
+      },
+      "output": [
+        4194304
+      ],
+      "prepare_ms": 240.00354099999998,
+      "run_readback_ms": 3.212875,
+      "slot_bytes": [
+        16777216,
+        16777216,
+        16777216
+      ],
+      "stages": [
+        {
+          "baseline": "map-128x1",
+          "kind": "map",
+          "rejected": [],
+          "selected": "map-256x4",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 0.0,
+              "name": "map-128x1",
+              "timing": {
+                "batch": 4,
+                "max_us": 539.23975,
+                "median_us": 207.04175,
+                "min_us": 192.9375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "map-128x4",
+              "timing": {
+                "batch": 4,
+                "max_us": 513.5835,
+                "median_us": 207.823,
+                "min_us": 201.4895,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "map-64x4",
+              "timing": {
+                "batch": 4,
+                "max_us": 235.97925,
+                "median_us": 208.45825,
+                "min_us": 200.3645,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "map-256x4",
+              "timing": {
+                "batch": 4,
+                "max_us": 317.28125,
+                "median_us": 205.20825,
+                "min_us": 200.61475000000002,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "map-64x1",
+              "timing": {
+                "batch": 4,
+                "max_us": 309.48975,
+                "median_us": 209.45850000000002,
+                "min_us": 199.698,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "map-256x1",
+              "timing": {
+                "batch": 4,
+                "max_us": 530.9895,
+                "median_us": 214.58350000000002,
+                "min_us": 198.61475000000002,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 4,
+          "max_us": 526.9895,
+          "median_us": 267.9895,
+          "min_us": 218.91675,
+          "samples": 11
+        },
+        {
+          "batch": 3,
+          "max_us": 428.01399999999995,
+          "median_us": 290.4446666666667,
+          "min_us": 200.18033333333335,
+          "samples": 11
+        },
+        {
+          "batch": 4,
+          "max_us": 503.45825,
+          "median_us": 210.78125,
+          "min_us": 201.16675,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 3,
+          "max_us": 813.639,
+          "median_us": 267.8333333333333,
+          "min_us": 200.764,
+          "samples": 11
+        },
+        {
+          "batch": 4,
+          "max_us": 735.448,
+          "median_us": 247.5105,
+          "min_us": 217.80225000000002,
+          "samples": 11
+        },
+        {
+          "batch": 2,
+          "max_us": 379.5415,
+          "median_us": 211.708,
+          "min_us": 207.354,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 2,
+          "max_us": 344.5415,
+          "median_us": 265.2085,
+          "min_us": 218.3125,
+          "samples": 11
+        },
+        {
+          "batch": 3,
+          "max_us": 371.125,
+          "median_us": 209.61133333333336,
+          "min_us": 200.625,
+          "samples": 11
+        },
+        {
+          "batch": 4,
+          "max_us": 672.427,
+          "median_us": 336.802,
+          "min_us": 201.96875,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 267.9895,
+      "off": 247.5105,
+      "auto": 265.2085
+    }
+  },
+  "softmax": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "tree-32"
+            ],
+            "timing": {
+              "batch": 24,
+              "max_us": 37.033,
+              "median_us": 33.973958333333336,
+              "min_us": 33.326375,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline"
+            ],
+            "schedules": [
+              "tree-128"
+            ],
+            "timing": {
+              "batch": 24,
+              "max_us": 84.68404166666667,
+              "median_us": 40.463541666666664,
+              "min_us": 39.142375,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "static"
+            ],
+            "schedules": [
+              "softmax-reg-256"
+            ],
+            "timing": {
+              "batch": 24,
+              "max_us": 90.91145833333333,
+              "median_us": 40.00866666666666,
+              "min_us": 39.16320833333334,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 24,
+        "max_us": 50.0625,
+        "median_us": 34.16491666666666,
+        "min_us": 33.28295833333333,
+        "samples": 11
+      },
+      "inputs": {
+        "logits": [
+          2048,
+          513
+        ]
+      },
+      "output": [
+        2048,
+        513
+      ],
+      "prepare_ms": 173.60320900000002,
+      "run_readback_ms": 0.710334,
+      "slot_bytes": [
+        4202496,
+        4202496
+      ],
+      "stages": [
+        {
+          "baseline": "tree-128",
+          "kind": "softmax",
+          "rejected": [],
+          "selected": "tree-32",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 9.313225746154785e-10,
+              "name": "tree-128",
+              "timing": {
+                "batch": 11,
+                "max_us": 58.36745454545455,
+                "median_us": 40.92045454545455,
+                "min_us": 39.90909090909091,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 9.313225746154785e-10,
+              "name": "softmax-reg-256",
+              "timing": {
+                "batch": 11,
+                "max_us": 76.21972727272727,
+                "median_us": 39.79545454545455,
+                "min_us": 39.21218181818182,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 9.313225746154785e-10,
+              "name": "tree-64",
+              "timing": {
+                "batch": 11,
+                "max_us": 47.428,
+                "median_us": 34.98863636363637,
+                "min_us": 33.14390909090909,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 9.313225746154785e-10,
+              "name": "tree-256",
+              "timing": {
+                "batch": 11,
+                "max_us": 82.52272727272727,
+                "median_us": 56.20454545454545,
+                "min_us": 55.503727272727275,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 9.313225746154785e-10,
+              "name": "tree-32",
+              "timing": {
+                "batch": 11,
+                "max_us": 45.93563636363637,
+                "median_us": 34.68563636363637,
+                "min_us": 33.375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 5.122274160385132e-09,
+              "name": "serial-64",
+              "timing": {
+                "batch": 11,
+                "max_us": 450.22727272727275,
+                "median_us": 299.79545454545456,
+                "min_us": 285.322,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 16,
+          "max_us": 121.791625,
+          "median_us": 65.002625,
+          "min_us": 56.958375000000004,
+          "samples": 11
+        },
+        {
+          "batch": 8,
+          "max_us": 316.546875,
+          "median_us": 104.052125,
+          "min_us": 98.91675000000001,
+          "samples": 11
+        },
+        {
+          "batch": 14,
+          "max_us": 252.1577142857143,
+          "median_us": 59.25892857142857,
+          "min_us": 40.17557142857142,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 6,
+          "max_us": 295.0971666666667,
+          "median_us": 100.07633333333332,
+          "min_us": 98.63183333333335,
+          "samples": 11
+        },
+        {
+          "batch": 7,
+          "max_us": 376.98814285714286,
+          "median_us": 180.47614285714286,
+          "min_us": 98.61914285714286,
+          "samples": 11
+        },
+        {
+          "batch": 13,
+          "max_us": 47.891,
+          "median_us": 46.85576923076923,
+          "min_us": 44.47115384615385,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 6,
+          "max_us": 446.79866666666663,
+          "median_us": 130.79866666666666,
+          "min_us": 77.09733333333334,
+          "samples": 11
+        },
+        {
+          "batch": 11,
+          "max_us": 267.53409090909093,
+          "median_us": 105.28781818181818,
+          "min_us": 38.151545454545456,
+          "samples": 11
+        },
+        {
+          "batch": 18,
+          "max_us": 59.645833333333336,
+          "median_us": 43.923611111111114,
+          "min_us": 40.62266666666667,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 65.002625,
+      "off": 100.07633333333332,
+      "auto": 105.28781818181818
+    }
+  },
+  "dot": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "tree-128",
+              "tree-256"
+            ],
+            "timing": {
+              "batch": 35,
+              "max_us": 35.28451428571429,
+              "median_us": 23.539285714285715,
+              "min_us": 22.728571428571428,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline",
+              "static"
+            ],
+            "schedules": [
+              "tree-128",
+              "tree-128"
+            ],
+            "timing": {
+              "batch": 35,
+              "max_us": 31.529742857142857,
+              "median_us": 24.159514285714284,
+              "min_us": 23.708314285714287,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 36,
+        "max_us": 26.18288888888889,
+        "median_us": 23.354166666666668,
+        "min_us": 22.913194444444443,
+        "samples": 11
+      },
+      "inputs": {
+        "x": [
+          1048579
+        ],
+        "y": [
+          1048579
+        ]
+      },
+      "output": [],
+      "prepare_ms": 219.063916,
+      "run_readback_ms": 0.163542,
+      "slot_bytes": [
+        4194316,
+        4194316,
+        4100,
+        4
+      ],
+      "stages": [
+        {
+          "baseline": "tree-128",
+          "kind": "sum",
+          "rejected": [],
+          "selected": "tree-128",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 5.7220458984375e-06,
+              "name": "tree-128",
+              "timing": {
+                "batch": 25,
+                "max_us": 53.56164,
+                "median_us": 21.00336,
+                "min_us": 20.09,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-64",
+              "timing": {
+                "batch": 25,
+                "max_us": 36.44,
+                "median_us": 22.44,
+                "min_us": 20.95,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-256",
+              "timing": {
+                "batch": 25,
+                "max_us": 101.97836,
+                "median_us": 21.80168,
+                "min_us": 20.94832,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-32",
+              "timing": {
+                "batch": 25,
+                "max_us": 32.03,
+                "median_us": 23.82,
+                "min_us": 20.93,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 4.1961669921875e-05,
+              "name": "serial-64",
+              "timing": {
+                "batch": 25,
+                "max_us": 272.075,
+                "median_us": 110.15332000000001,
+                "min_us": 108.615,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "tree-128",
+          "kind": "sum",
+          "rejected": [],
+          "selected": "tree-256",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 0.0,
+              "name": "tree-128",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.6640625,
+                "median_us": 2.716140625,
+                "min_us": 2.662109375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.103515625e-05,
+              "name": "tree-64",
+              "timing": {
+                "batch": 64,
+                "max_us": 3.970703125,
+                "median_us": 3.674484375,
+                "min_us": 3.64453125,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "tree-256",
+              "timing": {
+                "batch": 64,
+                "max_us": 2.5390625,
+                "median_us": 2.291015625,
+                "min_us": 2.24675,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0,
+              "name": "tree-32",
+              "timing": {
+                "batch": 64,
+                "max_us": 6.2760468750000005,
+                "median_us": 5.589203125,
+                "min_us": 5.50390625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.000152587890625,
+              "name": "serial-64",
+              "timing": {
+                "batch": 64,
+                "max_us": 85.02865625,
+                "median_us": 80.0625,
+                "min_us": 79.0514375,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 33,
+          "max_us": 35.320727272727275,
+          "median_us": 23.526515151515152,
+          "min_us": 23.005030303030306,
+          "samples": 11
+        },
+        {
+          "batch": 29,
+          "max_us": 28.933896551724136,
+          "median_us": 27.50141379310345,
+          "min_us": 23.794517241379314,
+          "samples": 11
+        },
+        {
+          "batch": 29,
+          "max_us": 28.28593103448276,
+          "median_us": 26.718379310344826,
+          "min_us": 25.880758620689654,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 33,
+          "max_us": 94.62627272727272,
+          "median_us": 25.12121212121212,
+          "min_us": 23.351,
+          "samples": 11
+        },
+        {
+          "batch": 11,
+          "max_us": 73.94318181818181,
+          "median_us": 42.56063636363637,
+          "min_us": 23.367363636363635,
+          "samples": 11
+        },
+        {
+          "batch": 30,
+          "max_us": 41.916666666666664,
+          "median_us": 26.027766666666665,
+          "min_us": 24.35,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 20,
+          "max_us": 26.002100000000002,
+          "median_us": 24.9167,
+          "min_us": 23.1354,
+          "samples": 11
+        },
+        {
+          "batch": 23,
+          "max_us": 208.90582608695652,
+          "median_us": 23.902173913043477,
+          "min_us": 23.070652173913043,
+          "samples": 11
+        },
+        {
+          "batch": 31,
+          "max_us": 40.293,
+          "median_us": 24.832,
+          "min_us": 24.63035483870968,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 26.718379310344826,
+      "off": 26.027766666666665,
+      "auto": 24.832
+    }
+  },
+  "normalize": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "tree-32",
+              "map-128x1",
+              "tree-32",
+              "map-256x1"
+            ],
+            "timing": {
+              "batch": 12,
+              "max_us": 77.809,
+              "median_us": 66.57983333333333,
+              "min_us": 65.18058333333333,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline",
+              "static"
+            ],
+            "schedules": [
+              "tree-128",
+              "map-128x1",
+              "tree-128",
+              "map-128x1"
+            ],
+            "timing": {
+              "batch": 12,
+              "max_us": 182.98608333333334,
+              "median_us": 72.77433333333333,
+              "min_us": 69.5035,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 13,
+        "max_us": 97.15707692307691,
+        "median_us": 67.24361538461538,
+        "min_us": 63.02884615384615,
+        "samples": 11
+      },
+      "inputs": {
+        "x": [
+          2048,
+          513
+        ]
+      },
+      "output": [
+        2048,
+        513
+      ],
+      "prepare_ms": 384.186292,
+      "run_readback_ms": 0.85275,
+      "slot_bytes": [
+        4202496,
+        8192,
+        4202496,
+        4202496
+      ],
+      "stages": [
+        {
+          "baseline": "tree-128",
+          "kind": "sum",
+          "rejected": [],
+          "selected": "tree-32",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-128",
+              "timing": {
+                "batch": 31,
+                "max_us": 70.10351612903226,
+                "median_us": 16.529580645161293,
+                "min_us": 15.346774193548388,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-64",
+              "timing": {
+                "batch": 31,
+                "max_us": 91.83467741935483,
+                "median_us": 13.21774193548387,
+                "min_us": 12.569870967741936,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.814697265625e-06,
+              "name": "tree-256",
+              "timing": {
+                "batch": 31,
+                "max_us": 112.94893548387097,
+                "median_us": 24.879032258064516,
+                "min_us": 24.482548387096777,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 4.76837158203125e-06,
+              "name": "tree-32",
+              "timing": {
+                "batch": 31,
+                "max_us": 51.62635483870968,
+                "median_us": 12.680096774193549,
+                "min_us": 11.755354838709676,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.6702880859375e-05,
+              "name": "serial-64",
+              "timing": {
+                "batch": 31,
+                "max_us": 159.67067741935483,
+                "median_us": 114.99729032258065,
+                "min_us": 108.86425806451612,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "map-128x1",
+          "kind": "map",
+          "rejected": [],
+          "selected": "map-128x1",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-128x1",
+              "timing": {
+                "batch": 41,
+                "max_us": 22.65548780487805,
+                "median_us": 20.38109756097561,
+                "min_us": 19.66970731707317,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-64x1",
+              "timing": {
+                "batch": 41,
+                "max_us": 29.31809756097561,
+                "median_us": 28.741878048780485,
+                "min_us": 28.25,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-256x1",
+              "timing": {
+                "batch": 41,
+                "max_us": 26.15548780487805,
+                "median_us": 20.53148780487805,
+                "min_us": 19.576219512195124,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "tree-128",
+          "kind": "sum",
+          "rejected": [],
+          "selected": "tree-32",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 1.52587890625e-05,
+              "name": "tree-128",
+              "timing": {
+                "batch": 46,
+                "max_us": 18.991847826086957,
+                "median_us": 16.820652173913043,
+                "min_us": 15.577891304347826,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.52587890625e-05,
+              "name": "tree-64",
+              "timing": {
+                "batch": 46,
+                "max_us": 14.153978260869565,
+                "median_us": 13.10145652173913,
+                "min_us": 12.409434782608697,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.52587890625e-05,
+              "name": "tree-256",
+              "timing": {
+                "batch": 46,
+                "max_us": 25.727369565217394,
+                "median_us": 24.817021739130436,
+                "min_us": 24.23821739130435,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.52587890625e-05,
+              "name": "tree-32",
+              "timing": {
+                "batch": 46,
+                "max_us": 14.620478260869566,
+                "median_us": 12.805239130434783,
+                "min_us": 11.72554347826087,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 0.0002288818359375,
+              "name": "serial-64",
+              "timing": {
+                "batch": 46,
+                "max_us": 130.50452173913044,
+                "median_us": 109.44204347826087,
+                "min_us": 102.70289130434784,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "map-128x1",
+          "kind": "map",
+          "rejected": [],
+          "selected": "map-256x1",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 3.5762786865234375e-07,
+              "name": "map-128x1",
+              "timing": {
+                "batch": 39,
+                "max_us": 73.85684615384615,
+                "median_us": 20.511769230769232,
+                "min_us": 19.70617948717949,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.5762786865234375e-07,
+              "name": "map-64x1",
+              "timing": {
+                "batch": 39,
+                "max_us": 58.256410256410255,
+                "median_us": 28.387820512820515,
+                "min_us": 28.065179487179485,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 3.5762786865234375e-07,
+              "name": "map-256x1",
+              "timing": {
+                "batch": 39,
+                "max_us": 21.333333333333332,
+                "median_us": 19.95620512820513,
+                "min_us": 19.517102564102565,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 11,
+          "max_us": 249.65536363636363,
+          "median_us": 92.67045454545455,
+          "min_us": 76.3599090909091,
+          "samples": 11
+        },
+        {
+          "batch": 10,
+          "max_us": 214.13330000000002,
+          "median_us": 102.4625,
+          "min_us": 82.0,
+          "samples": 11
+        },
+        {
+          "batch": 8,
+          "max_us": 188.52075,
+          "median_us": 116.34375,
+          "min_us": 98.40112500000001,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 9,
+          "max_us": 228.56477777777778,
+          "median_us": 88.1481111111111,
+          "min_us": 81.34722222222223,
+          "samples": 11
+        },
+        {
+          "batch": 9,
+          "max_us": 165.83333333333334,
+          "median_us": 100.21300000000001,
+          "min_us": 69.99544444444444,
+          "samples": 11
+        },
+        {
+          "batch": 7,
+          "max_us": 190.012,
+          "median_us": 116.08928571428571,
+          "min_us": 86.744,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 12,
+          "max_us": 223.22574999999998,
+          "median_us": 83.14233333333333,
+          "min_us": 69.86458333333333,
+          "samples": 11
+        },
+        {
+          "batch": 10,
+          "max_us": 92.2667,
+          "median_us": 88.1083,
+          "min_us": 82.6917,
+          "samples": 11
+        },
+        {
+          "batch": 9,
+          "max_us": 107.93055555555556,
+          "median_us": 95.03233333333334,
+          "min_us": 87.17122222222223,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 102.4625,
+      "off": 100.21300000000001,
+      "auto": 88.1083
+    }
+  },
+  "attention": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "direct-8x2",
+              "softmax-reg-32",
+              "packed-8x2"
+            ],
+            "timing": {
+              "batch": 46,
+              "max_us": 48.14584782608695,
+              "median_us": 16.99367391304348,
+              "min_us": 16.769934782608697,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline"
+            ],
+            "schedules": [
+              "direct-8x1",
+              "tree-128",
+              "direct-8x1"
+            ],
+            "timing": {
+              "batch": 46,
+              "max_us": 43.14402173913044,
+              "median_us": 34.89673913043478,
+              "min_us": 34.492760869565224,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "static"
+            ],
+            "schedules": [
+              "tiled-16x2",
+              "softmax-reg-32",
+              "packed-8x2"
+            ],
+            "timing": {
+              "batch": 46,
+              "max_us": 23.488239130434785,
+              "median_us": 17.342391304347824,
+              "min_us": 17.161239130434783,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 48,
+        "max_us": 48.657125,
+        "median_us": 17.01129166666667,
+        "min_us": 16.642354166666667,
+        "samples": 11
+      },
+      "inputs": {
+        "k": [
+          128,
+          64
+        ],
+        "q": [
+          128,
+          64
+        ],
+        "v": [
+          128,
+          64
+        ]
+      },
+      "output": [
+        128,
+        64
+      ],
+      "prepare_ms": 425.98895799999997,
+      "run_readback_ms": 0.163459,
+      "slot_bytes": [
+        32768,
+        32768,
+        32768,
+        65536,
+        65536
+      ],
+      "stages": [
+        {
+          "baseline": "direct-8x1",
+          "kind": "matmul",
+          "rejected": [],
+          "selected": "direct-8x2",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "direct-8x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 16.75065625,
+                "median_us": 11.408203125,
+                "min_us": 11.022140625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "tiled-16x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 11.520171875,
+                "median_us": 8.061859375000001,
+                "min_us": 7.95703125,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "tiled-8x4",
+              "timing": {
+                "batch": 64,
+                "max_us": 15.681640625,
+                "median_us": 9.9609375,
+                "min_us": 9.796875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "tiled-16x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 15.798187500000001,
+                "median_us": 14.296875,
+                "min_us": 12.6139375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "direct-8x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.579437500000001,
+                "median_us": 7.680328125,
+                "min_us": 7.5625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 2.86102294921875e-06,
+              "name": "tiled-8x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 16.864578125,
+                "median_us": 14.251296875,
+                "min_us": 12.671234375000001,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "tree-128",
+          "kind": "softmax",
+          "rejected": [],
+          "selected": "softmax-reg-32",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "tree-128",
+              "timing": {
+                "batch": 64,
+                "max_us": 9.286468750000001,
+                "median_us": 3.059890625,
+                "min_us": 3.04296875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "softmax-reg-32",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.6875,
+                "median_us": 2.434234375,
+                "min_us": 2.39909375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "softmax-reg-64",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.449859375,
+                "median_us": 2.61328125,
+                "min_us": 2.56771875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "softmax-reg-128",
+              "timing": {
+                "batch": 64,
+                "max_us": 2.73046875,
+                "median_us": 2.719390625,
+                "min_us": 2.693359375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "tree-64",
+              "timing": {
+                "batch": 64,
+                "max_us": 3.227859375,
+                "median_us": 3.053390625,
+                "min_us": 3.01171875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "tree-256",
+              "timing": {
+                "batch": 64,
+                "max_us": 6.396484375,
+                "median_us": 4.353515625,
+                "min_us": 4.3209687500000005,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "tree-32",
+              "timing": {
+                "batch": 64,
+                "max_us": 5.1354218750000005,
+                "median_us": 3.162109375,
+                "min_us": 3.143875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1175870895385742e-08,
+              "name": "serial-64",
+              "timing": {
+                "batch": 64,
+                "max_us": 48.968109375000004,
+                "median_us": 33.501953125,
+                "min_us": 32.834640625,
+                "samples": 11
+              }
+            }
+          ]
+        },
+        {
+          "baseline": "direct-8x1",
+          "kind": "matmul",
+          "rejected": [],
+          "selected": "packed-8x2",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "direct-8x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 27.145828125,
+                "median_us": 20.612625,
+                "min_us": 19.403640625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "packed-8x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.44465625,
+                "median_us": 7.095703125,
+                "min_us": 6.8697968750000005,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "packed-8x4",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.283859375,
+                "median_us": 7.9518281250000005,
+                "min_us": 7.7194062500000005,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "packed-16x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 8.192046875,
+                "median_us": 7.861328125,
+                "min_us": 7.6998750000000005,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "packed-8x8",
+              "timing": {
+                "batch": 64,
+                "max_us": 15.54753125,
+                "median_us": 9.6829375,
+                "min_us": 9.485671875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "vec4-8x4",
+              "timing": {
+                "batch": 64,
+                "max_us": 28.87825,
+                "median_us": 23.248703125000002,
+                "min_us": 22.096359375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "vec4-16x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 39.000640625,
+                "median_us": 22.3125,
+                "min_us": 21.455078125,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "vec4-8x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 39.104828125,
+                "median_us": 21.419265625,
+                "min_us": 20.12175,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "tiled-16x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 18.028,
+                "median_us": 15.372390625,
+                "min_us": 14.56965625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "tiled-8x4",
+              "timing": {
+                "batch": 64,
+                "max_us": 34.8170625,
+                "median_us": 19.73046875,
+                "min_us": 18.665359375,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "tiled-16x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 17.19075,
+                "median_us": 15.735671875,
+                "min_us": 14.220046875,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "direct-8x2",
+              "timing": {
+                "batch": 64,
+                "max_us": 26.766921875,
+                "median_us": 21.44465625,
+                "min_us": 19.547515625,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 6.705522537231445e-08,
+              "name": "tiled-8x1",
+              "timing": {
+                "batch": 64,
+                "max_us": 17.93359375,
+                "median_us": 17.11653125,
+                "min_us": 15.705078125,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 23,
+          "max_us": 52.47282608695652,
+          "median_us": 35.93478260869565,
+          "min_us": 34.471,
+          "samples": 11
+        },
+        {
+          "batch": 24,
+          "max_us": 49.017374999999994,
+          "median_us": 39.994791666666664,
+          "min_us": 34.442708333333336,
+          "samples": 11
+        },
+        {
+          "batch": 23,
+          "max_us": 45.44747826086956,
+          "median_us": 36.31882608695652,
+          "min_us": 33.77173913043478,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 46,
+          "max_us": 18.863217391304346,
+          "median_us": 17.519021739130434,
+          "min_us": 17.30886956521739,
+          "samples": 11
+        },
+        {
+          "batch": 46,
+          "max_us": 25.219195652173916,
+          "median_us": 19.421195652173914,
+          "min_us": 17.86141304347826,
+          "samples": 11
+        },
+        {
+          "batch": 46,
+          "max_us": 37.65760869565217,
+          "median_us": 25.581521739130434,
+          "min_us": 17.758152173913043,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 44,
+          "max_us": 17.118386363636365,
+          "median_us": 16.867409090909092,
+          "min_us": 16.807772727272727,
+          "samples": 11
+        },
+        {
+          "batch": 32,
+          "max_us": 18.022125,
+          "median_us": 16.99609375,
+          "min_us": 16.66796875,
+          "samples": 11
+        },
+        {
+          "batch": 45,
+          "max_us": 23.345377777777777,
+          "median_us": 17.910177777777776,
+          "min_us": 17.262044444444445,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 36.31882608695652,
+      "off": 19.421195652173914,
+      "auto": 16.99609375
+    }
+  },
+  "edges": {
+    "search": {
+      "backend": "Metal",
+      "comparison": {
+        "rejected": [],
+        "trials": [
+          {
+            "profiles": [
+              "searched"
+            ],
+            "schedules": [
+              "map-256x1"
+            ],
+            "timing": {
+              "batch": 22,
+              "max_us": 56.30681818181818,
+              "median_us": 36.911,
+              "min_us": 36.15718181818182,
+              "samples": 11
+            }
+          },
+          {
+            "profiles": [
+              "baseline",
+              "static"
+            ],
+            "schedules": [
+              "map-128x1"
+            ],
+            "timing": {
+              "batch": 22,
+              "max_us": 52.92804545454545,
+              "median_us": 51.99622727272727,
+              "min_us": 51.672363636363634,
+              "samples": 11
+            }
+          }
+        ]
+      },
+      "cpu_checked": true,
+      "device": "Apple M4 Pro",
+      "graph": {
+        "batch": 22,
+        "max_us": 38.17422727272727,
+        "median_us": 37.23104545454545,
+        "min_us": 36.52840909090909,
+        "samples": 11
+      },
+      "inputs": {
+        "image": [
+          1080,
+          1920
+        ]
+      },
+      "output": [
+        1080,
+        1920
+      ],
+      "prepare_ms": 152.55374999999998,
+      "run_readback_ms": 1.209,
+      "slot_bytes": [
+        8294400,
+        8294400
+      ],
+      "stages": [
+        {
+          "baseline": "map-128x1",
+          "kind": "map",
+          "rejected": [],
+          "selected": "map-256x1",
+          "source": "measured_cpu_checked",
+          "trials": [
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-128x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 143.75585714285714,
+                "median_us": 53.654857142857146,
+                "min_us": 51.755857142857145,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-64x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 280.80357142857144,
+                "median_us": 99.10114285714285,
+                "min_us": 97.125,
+                "samples": 11
+              }
+            },
+            {
+              "max_abs_error": 1.1920928955078125e-07,
+              "name": "map-256x1",
+              "timing": {
+                "batch": 7,
+                "max_us": 71.14285714285714,
+                "median_us": 37.32142857142857,
+                "min_us": 36.458285714285715,
+                "samples": 11
+              }
+            }
+          ]
+        }
+      ],
+      "timer": "gpu_timestamp"
+    },
+    "measurements": {
+      "baseline": [
+        {
+          "batch": 6,
+          "max_us": 442.4653333333333,
+          "median_us": 142.639,
+          "min_us": 53.15983333333333,
+          "samples": 11
+        },
+        {
+          "batch": 6,
+          "max_us": 257.3265,
+          "median_us": 143.757,
+          "min_us": 130.88883333333334,
+          "samples": 11
+        },
+        {
+          "batch": 6,
+          "max_us": 589.1945,
+          "median_us": 138.72916666666666,
+          "min_us": 51.270833333333336,
+          "samples": 11
+        }
+      ],
+      "off": [
+        {
+          "batch": 6,
+          "max_us": 365.0278333333333,
+          "median_us": 141.81933333333333,
+          "min_us": 139.09033333333335,
+          "samples": 11
+        },
+        {
+          "batch": 6,
+          "max_us": 206.41666666666666,
+          "median_us": 143.8125,
+          "min_us": 132.34733333333335,
+          "samples": 11
+        },
+        {
+          "batch": 6,
+          "max_us": 377.0,
+          "median_us": 145.49316666666667,
+          "min_us": 53.36116666666667,
+          "samples": 11
+        }
+      ],
+      "auto": [
+        {
+          "batch": 7,
+          "max_us": 139.55942857142858,
+          "median_us": 126.76785714285714,
+          "min_us": 36.238142857142854,
+          "samples": 11
+        },
+        {
+          "batch": 7,
+          "max_us": 427.38685714285714,
+          "median_us": 127.19057142857143,
+          "min_us": 124.131,
+          "samples": 11
+        },
+        {
+          "batch": 7,
+          "max_us": 214.65485714285714,
+          "median_us": 112.369,
+          "min_us": 36.154857142857146,
+          "samples": 11
+        }
+      ]
+    },
+    "median_us": {
+      "baseline": 142.639,
+      "off": 143.8125,
+      "auto": 126.76785714285714
+    }
+  }
+}

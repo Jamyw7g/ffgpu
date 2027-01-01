@@ -1,0 +1,7 @@
+q = input(128, 64)
+k = input(128, 64)
+v = input(128, 64)
+
+scores = q @ transpose(k) / 8
+weights = softmax(scores)
+weights @ v

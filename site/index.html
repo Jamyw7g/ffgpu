@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; connect-src 'self'; img-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>{{pageTitle}}</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="{{base}}{{page}}">
+  <link rel="alternate" hreflang="zh-Hans" href="{{base}}">
+  <link rel="alternate" hreflang="en" href="{{base}}en.html">
+  <meta property="og:title" content="{{pageTitle}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{base}}assets/docs/studio.png">
+  <meta property="og:url" content="{{base}}{{page}}">
+  <script type="module" src="home.mjs"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 4.5v14c2-.5 6-1.5 10 1.5 4-3 8-2 10-1.5v-14C20 4 16 3 12 6Zm0 0v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.7 20 12 6 20.3Z" fill="currentColor"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
+<a class="skip" href="#main">{{skip}}</a>
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="{{home}}"><img alt="" src="mark.svg" width="37" height="37">FFGPU</a>
+  <span class="version">v{{version}}</span>
+  <nav>
+    <a href="#playground">{{try}}</a>
+    <a href="docs.html#{{lang}}/home">{{documentation}}</a>
+    <a href="#compatibility">{{compatibility}}</a>
+  </nav>
+  <a class="locale" href="{{switch}}" lang="{{other}}" hreflang="{{other}}"><svg><use href="#globe"/></svg>{{alternate}}</a>
+  <a class="github" href="{{repoUrl}}">GitHub <svg><use href="#external"/></svg></a>
+</header>
+<main id="main">
+  <div class="wrap hero">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>{{intro}}</div>
+      <h1>{{first}}<br><span>{{second}}</span></h1>
+      <p>{{lead}}</p>
+      <div class="actions">
+        <a class="button primary" href="#playground"><svg><use href="#play"/></svg>{{start}}</a>
+        <a class="button" href="docs.html#{{lang}}/language"><svg><use href="#book"/></svg>{{read}}</a>
+      </div>
+    </div>
+    <figure>
+      <img id="studio" width="1440" height="864" src="assets/docs/studio.png" alt="{{studioAlt}}" fetchpriority="high">
+      <figcaption>
+        <a href="{{repoUrl}}/blob/main/examples/studio.ff" title="{{viewCode}}"><svg><use href="#code"/></svg>studio.ff <svg><use href="#external"/></svg></a>
+        <div class="switcher passes" role="group" aria-label="{{passes}}">
+          <button data-pass="studio" data-alt="{{studioAlt}}" aria-pressed="true">{{beauty}}</button>
+          <button data-pass="studio-depth" data-alt="{{depthAlt}}" aria-pressed="false">{{depth}}</button>
+          <button data-pass="studio-ink" data-alt="{{inkAlt}}" aria-pressed="false">{{ink}}</button>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+  <nav class="wrap targets" aria-label="{{targets}}">
+    <a href="docs.html#{{lang}}/backends/metal">Metal <span>MSL</span></a>
+    <a href="docs.html#{{lang}}/backends/vulkan">Vulkan <span>SPIR-V</span></a>
+    <a href="docs.html#{{lang}}/backends/opengl">OpenGL <span>GLSL</span></a>
+    <a href="docs.html#{{lang}}/backends/direct3d-12">D3D12 <span>HLSL</span></a>
+    <a href="docs.html#{{lang}}/backends/webgpu">WebGPU <span>WGSL</span></a>
+  </nav>
+  <section class="wrap block" id="playground">
+    <div class="section-head">
+      <div><h2>{{editorTitle}}</h2><p>{{editorLead}}</p></div>
+      <div class="switcher examples" role="group" aria-label="{{examples}}">
+        <button data-example="affine" aria-pressed="true">{{op}}</button>
+        <button data-example="sky" aria-pressed="false">{{picture}}</button>
+        <button data-example="rim" aria-pressed="false">{{scene}}</button>
+      </div>
+    </div>
+    <div class="bench">
+      <div class="left">
+        <div class="toolrow">
+          <svg><use href="#code"/></svg><span id="name">affine.ff</span>
+          <button class="icon push" id="reset-source" title="{{reset}}" aria-label="{{reset}}"><svg><use href="#reset"/></svg></button>
+          <button class="icon" id="copy-source" title="{{copy}}" aria-label="{{copy}}"><svg><use href="#copy"/></svg></button>
+        </div>
+        <div class="pad">
+          <pre id="numbers" aria-hidden="true">1
+2</pre>
+          <div class="editor">
+            <pre aria-hidden="true" id="highlight"></pre>
+            <textarea id="source" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off" aria-label="{{source}}">{{initial}}</textarea>
+          </div>
+        </div>
+        <div class="input-hint"><span>{{input}}</span><code>x = [-3, -1, 0, 2, 5]</code></div>
+        <div class="tools">
+          <button class="run" id="run"><svg><use href="#play"/></svg>{{run}}<small>WebGPU</small></button>
+          <div class="compile">
+            <select id="target" aria-label="{{target}}">
+              <option value="metal">Metal</option><option value="vulkan">Vulkan</option><option value="opengl">OpenGL</option>
+              <option value="d3d">D3D12</option><option value="webgpu">WebGPU</option>
+            </select>
+            <button id="compile">{{compile}}<svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="toolrow">
+          <span id="label">{{reference}}</span>
+          <select hidden id="file" aria-label="{{file}}"></select>
+          <button hidden class="icon push" id="copy-code" title="{{copy}}" aria-label="{{copy}}"><svg><use href="#copy"/></svg></button>
+          <button hidden class="download" id="download"><svg><use href="#icon-download"/></svg>{{download}}</button>
+        </div>
+        <div class="preview">
+          <div class="values" id="values"><code>[0, 0, 1, 5, 11]</code></div>
+          <img hidden id="sample" width="640" height="360" alt="{{exampleAlt}}">
+          <canvas hidden id="frame" width="640" height="360" role="img" aria-label="{{renderAlt}}"></canvas>
+          <pre hidden id="output" tabindex="0" aria-label="{{compiledFiles}}"></pre>
+          <p hidden id="error" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <div class="state"><span role="status" id="status">{{ready}}</span><span>{{browserNote}}</span></div>
+  </section>
+  <section class="wrap block paths" id="workflows">
+    <h2>{{pathsTitle}}</h2><p>{{pathsNote}}</p>
+    <div class="shell"><code>cargo build --release --locked</code><button class="icon copy-command" title="{{copy}}" aria-label="{{copy}}"><svg><use href="#copy"/></svg></button></div>
+    <div class="columns">
+      <article>
+        <h3><svg><use href="#play"/></svg>{{direct}}</h3>
+        <p>{{directText}}</p>
+        <div class="shell"><code>target/release/ffgpu run examples/affine.ff --data @examples/affine.json</code><button class="icon copy-command" title="{{copy}}" aria-label="{{copy}}"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#{{lang}}/integration">{{directLink}} <svg><use href="#arrow"/></svg></a>
+      </article>
+      <article>
+        <h3><svg><use href="#code"/></svg>{{native}}</h3>
+        <p>{{nativeText}}</p>
+        <div class="shell"><code>target/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine</code><button class="icon copy-command" title="{{copy}}" aria-label="{{copy}}"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#{{lang}}/native-code">{{nativeLink}} <svg><use href="#arrow"/></svg></a>
+      </article>
+    </div>
+  </section>
+  <section class="wrap block" id="compatibility">
+    <h2>{{tableTitle}}</h2><p>{{tableLead}}</p>
+    <table>
+      <thead><tr><th>{{backend}}</th><th>{{format}}</th><th>{{coverage}}</th></tr></thead>
+      <tbody>
+        <tr><th>Metal</th><td>MSL</td><td>{{metalTested}}</td></tr>
+        <tr><th>Vulkan</th><td>SPIR-V</td><td>{{vulkanTested}}</td></tr>
+        <tr><th>OpenGL</th><td>GLSL</td><td>{{glTested}}</td></tr>
+        <tr><th>D3D12</th><td>HLSL</td><td>{{d3dTested}}</td></tr>
+        <tr><th>WebGPU</th><td>WGSL</td><td>{{webTested}}</td></tr>
+      </tbody>
+    </table>
+    <a class="link" href="docs.html#{{lang}}/compatibility">{{report}} <svg><use href="#arrow"/></svg></a>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#top"><img alt="" src="mark.svg" width="30" height="30">FFGPU</a>
+  <a href="docs.html#{{lang}}/language">{{referenceLink}}</a>
+  <a href="{{repoUrl}}">{{repo}}</a>
+  <a href="notices.zip" download>{{licenses}}</a>
+</footer>
+<div role="status" hidden id="notice"></div>
+<script id="data" type="application/json">{{data}}</script>
+</body>
+</html>

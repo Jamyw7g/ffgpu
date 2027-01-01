@@ -1,0 +1,9 @@
+#!/bin/sh
+# Compile the shared Rust front end for use in a web page or Node.js.
+# Install the Rust wasm32-unknown-unknown target before running this script.
+set -eu
+cd "$(dirname "$0")/.."
+python3 scripts/cargo-public build --locked --release --target wasm32-unknown-unknown --lib --no-default-features
+mkdir -p out/browser
+cp "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/ffgpu.wasm" runtime/*.mjs out/browser/
+echo "Browser SDK ready in out/browser"

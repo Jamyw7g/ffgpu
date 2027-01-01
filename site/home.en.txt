@@ -1,0 +1,82 @@
+pageTitle FFGPU · One GPU language for compute and rendering
+description Write tensor operations, image filters and 3D scenes in one language. Run them directly or generate native code for five GPU backends.
+skip Skip to content
+home FFGPU home
+documentation Docs
+try Playground
+compatibility Compatibility
+alternate 中文
+intro Portable GPU language
+first One language.
+second Five backends.
+lead Write tensor operations, image filters and 3D scenes with the same .ff syntax. Run your program directly or compile it for your own engine.
+start Try in browser
+read Read the docs
+passes Render passes
+beauty Color
+depth Depth
+ink Outline
+studioAlt A glazed ceramic vase, ribbed terracotta ring and brass sphere rendered by FFGPU
+depthAlt Depth from the same scene, with nearer surfaces in lighter tones
+inkAlt The still life after edge detection and a two-color ink filter
+targets Backend integration guides
+editorTitle Try a program
+editorLead Edit the code, run it with WebGPU or compile it for a backend. Your code stays in this browser.
+examples Example programs
+op Compute
+picture 2D image
+scene 3D scene
+source Source code
+reset Reset example
+copy Copy code
+copied Copied
+copyFail Select the text to copy it manually.
+input Input
+result Output
+reference Example output
+ready Edit the example or use it as written.
+modified Code changed. Run or compile to update the output.
+compile Compile
+run Run
+target Compilation target
+file Generated file
+download Download ZIP
+busy Compiling in your browser…
+running Running on WebGPU…
+done Compiled
+gpuDone Ran on WebGPU
+noGpu This browser cannot run WebGPU. You can still compile for any of the five backends.
+timeout The compiler took too long. Simplify the program and try again.
+tooLarge This example exceeds the playground’s memory limit. Use the local CLI for larger workloads.
+inputError The compute example accepts one input named x with five elements, or a program with no inputs.
+error Compilation or execution failed
+browserNote The first action loads the compiler (about 5 MB). Compiling needs no GPU. Run uses WebGPU.
+exampleAlt Sample output from the selected program
+pathsTitle One source, two ways to use it
+direct Run directly
+directText The runtime selects a device, binds your data and returns numbers, image pixels or color and depth. Prepare once for repeated calls.
+directLink Runtime API
+native Generate native code
+nativeText Bring your own device and queue. Export shaders, bindings and C++17 headers or a WebGPU module. Compilation can run on a machine without a GPU.
+nativeLink Native integration
+pathsNote From the repository root, build with Cargo, then use the same affine.ff file for both commands.
+tableTitle Backend compatibility
+tableLead All 29 example programs compile for five targets. Runtime results below come from an Apple M4 Pro.
+backend Backend
+format Output
+coverage Verification
+metalTested Compute, 2D and 3D tested on macOS.
+vulkanTested Compute, 2D and 3D tested with MoltenVK.
+glTested 2D and 3D tested on OpenGL 4.1. Compute shaders validated offline for 4.3.
+d3dTested Shaders compiled with DXC and Windows hosts cross-linked. Hardware and WARP tests are pending.
+webTested Compute, 2D and 3D tested in Chrome and Node.js with Dawn.
+report Full compatibility report
+referenceLink Language reference
+repo Source code
+licenses Third-party notices
+viewCode View source
+sample Sample
+compiledFiles Generated files
+filesCount files
+busyFailed The compiler could not start. Reload the page and try again.
+renderAlt Output rendered by WebGPU

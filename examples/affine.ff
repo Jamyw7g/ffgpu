@@ -1,0 +1,3 @@
+# Supply x at run time. The same package can be reused with new values.
+x = input(5)
+relu(x * 2 + 1)

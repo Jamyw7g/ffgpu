@@ -1,0 +1,2 @@
+# Apply a feathered circular mask while preserving the original alpha.
+opacity(image, circle(0.5, 0.5, 0.46))

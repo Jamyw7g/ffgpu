@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Check public files, Git's exact index or a committed tree without logging matched text."""
+
+import argparse
+import io
+from pathlib import Path, PurePosixPath
+import re
+import socket
+import subprocess
+import sys
+from zipfile import ZipFile
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def local_markers():
+    home = Path.home()
+    tokens = {str(home), str(Path(__file__).resolve().parents[1]), home.name, socket.gethostname()}
+    for field in ["user.email", "user.name"]:
+        result = subprocess.run(["git", "config", "--global", "--get", field],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        value = result.stdout.decode(errors="replace").strip()
+        if value and not value.lower().endswith("@users.noreply.github.com"):
+            tokens.add(value)
+    # Short or generic host / user names would match common words in code.
+    common = {"localhost", "localhost.localdomain", "runner", "root", "admin", "user",
+              "developer", "builder", "build", "ffgpu", "macbook", "macbook-pro.local"}
+    return {s.lower().encode(encoding) for s in tokens if len(s) >= 5 and s.lower() not in common
+            for encoding in ["utf-8", "utf-16le"]}
+
+
+MARKERS = local_markers()
+CHECKS = {
+    "private path": rb"(?:/(?:users|volumes|private/var/folders|home)/[^/ \n]+/|[a-z]:[\\/]+users[\\/]+)",
+    "credential URL": rb"https?://[^\s/:@]{1,128}:[^\s/@]{1,256}@",
+    "key material": rb"-----begin (?:[a-z0-9]+ )*private key-----",
+    "access token": rb"\b(?:gh[pousr]_[a-z0-9]{30,}|github_pat_[a-z0-9_]{30,}|"
+                    rb"(?:akia|asia)[a-z0-9]{16}|sk-[a-z0-9_-]{24,}|xox[baprs]-[a-z0-9-]{16,})\b",
+    "credential assignment": rb"""\b(?:password|passwd|api[_-]?key|client[_-]?secret|access[_-]?token)"""
+                             rb"""["']?\s*[:=]\s*["'][^"'\s]{8,}["']""",
+}
+PATTERNS = {name: re.compile(pattern) for name, pattern in CHECKS.items()}
+EMAIL = re.compile(rb"(?<![a-z0-9._+-])[a-z0-9._+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}\b")
+PHONE = re.compile(rb"(?<![\w.])(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?![\w.])")
+PRIVATE_FILES = {".ds_store", "id_rsa", "id_ecdsa", "id_ed25519", "credentials",
+                 "credentials.toml", ".netrc", ".npmrc", ".pypirc", ".git-credentials"}
+PRIVATE_EXTENSIONS = {".key", ".pem", ".p12", ".pfx", ".log", ".pdb", ".pyc", ".mobileprovision"}
+
+
+def detect(data, *, notices=False):
+    raw = data.lower()
+    if any(marker in raw for marker in MARKERS):
+        yield "local identity"
+    for category, pattern in PATTERNS.items():
+        if pattern.search(raw):
+            yield category
+    # Third-party copyright notices must retain their original public attribution.
+    if not notices:
+        if b"@" in raw and any(not m[0].endswith(b"@users.noreply.github.com") for m in EMAIL.finditer(raw)):
+            yield "email"
+        if PHONE.search(raw):
+            yield "possible phone number"
+
+
+def png_metadata(data):
+    off = 8
+    while off + 12 <= len(data):
+        length = int.from_bytes(data[off:off + 4], "big")
+        chunk = data[off + 4:off + 8]
+        off += 12 + length
+        if off > len(data) or chunk in {b"eXIf", b"tEXt", b"iTXt", b"zTXt", b"tIME"}:
+            return True
+        if chunk == b"IEND":
+            return off != len(data)
+    return True
+
+
+class Audit:
+    def __init__(self):
+        self.files = self.errors = 0
+
+    def report(self, name, reasons):
+        if reasons:
+            self.errors += 1
+            label = "(redacted path)" if list(detect(name.encode())) else repr(name)
+            print(label, " / ".join(sorted(set(reasons))), file=sys.stderr)
+
+    def check(self, name, data, *, archive=False):
+        self.files += 1
+        path = PurePosixPath(name.lower())
+        reasons = list(detect(name.encode()))
+        if (path.name in PRIVATE_FILES or path.suffix in PRIVATE_EXTENSIONS or
+                path.name.startswith("._") or path.name.startswith(".env") and path.name != ".env.example" or
+                any(d in path.parts for d in (".git", ".ffgpu", "__pycache__", ".ssh", "xcuserdata"))):
+            reasons.append("private file")
+        if data is None:
+            reasons.append("link or non-regular file")
+        elif path.suffix == ".zip" and not archive:
+            with ZipFile(io.BytesIO(data)) as z:
+                for item in z.infolist():
+                    entry = PurePosixPath(item.filename)
+                    if (item.external_attr >> 16) & 0o170000 == 0o120000 or ".." in entry.parts or entry.is_absolute():
+                        reasons.append("unsafe archive entry")
+                    elif not item.is_dir():
+                        self.check(name + "/" + item.filename, z.read(item), archive=True)
+                    reasons.extend(detect(item.comment))
+                reasons.extend(detect(z.comment))
+        else:
+            reasons.extend(detect(data, notices="third-party" in path.parts or path.name == "third-party.txt"))
+            if data.startswith(b"\x89PNG\r\n\x1a\n") and png_metadata(data):
+                reasons.append("PNG metadata or invalid structure")
+        self.report(name, reasons)
+
+    def directory(self, path):
+        if path.is_symlink():
+            self.check(str(path), None)
+        elif path.is_dir():
+            for child in sorted(path.iterdir()):
+                self.directory(child)
+        else:
+            self.check(str(path), path.read_bytes())
+
+    def index(self, revision):
+        if revision:
+            if revision.startswith("-"):
+                raise ValueError("Invalid revision")
+            commit = git("rev-parse", "--verify", revision + "^{commit}").strip().decode()
+            self.check("commit metadata", git("cat-file", "commit", commit))
+            listing = git("ls-tree", "-rz", commit)
+        else:
+            listing = git("ls-files", "--stage", "-z")
+        for line in listing.split(b"\0"):
+            if not line:
+                continue
+            meta, name = line.split(b"\t", 1)
+            mode, second, third = meta.split()
+            oid = third if revision else second
+            regular = mode in (b"100644", b"100755") and (revision or third == b"0")
+            self.check(name.decode(), git("cat-file", "blob", oid.decode()) if regular else None)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--staged", action="store_true", help="scan files as stored in the Git index")
+    parser.add_argument("--tree", metavar="REV", help="scan one commit and its full tree")
+    parser.add_argument("paths", type=Path, nargs="*", help="public files, folders or ZIP archives")
+    options = parser.parse_args()
+    if not (options.staged or options.tree or options.paths):
+        parser.error("Supply --staged, --tree REV or paths")
+    audit = Audit()
+    if options.staged:
+        audit.index(None)
+    if options.tree:
+        audit.index(options.tree)
+    for path in options.paths:
+        audit.directory(path)
+    print(f"Privacy check: {audit.files} entries checked, {audit.errors} flagged")
+    return int(audit.errors != 0 or audit.files == 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

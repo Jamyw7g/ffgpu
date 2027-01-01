@@ -1,0 +1,5 @@
+# 256 samples with 512 input features and 256 output features.
+x = input(256, 512)
+w = input(512, 256)
+b = input(256)
+y = relu(x @ w + b)

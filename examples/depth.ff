@@ -1,0 +1,8 @@
+# Draw the foreground first. Set depth to false to see draw order take over.
+depth(true)
+background(rgb8(18, 29, 45))
+camera([0, 0, 4], ortho=3.65)
+red = material(rgb8(249, 82, 46), unlit=true)
+blue = material(rgb8(47, 143, 252), unlit=true)
+draw(triangle([-1.2,-.74,.2], [.84,-.74,.2], [0,1.18,.2]), red)
+draw(triangle([1.2,.74,-.2], [-.84,.74,-.2], [0,-1.18,-.2]), blue)

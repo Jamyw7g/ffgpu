@@ -1,0 +1,6 @@
+# Repeat the nearest pixel at image boundaries.
+image = input(1080, 1920)
+dx = shift(image, 0, 1) - shift(image, 0, -1)
+dy = shift(image, 1, 0) - shift(image, -1, 0)
+strength = sqrt(dx * dx + dy * dy)
+where(strength > 0.2, clamp(strength, 0, 1), 0)

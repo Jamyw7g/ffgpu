@@ -1,0 +1,2 @@
+logits = input(2048, 513)
+softmax(logits)

@@ -1,0 +1,5 @@
+# Map luminance to a gradient from dark teal to pale gold.
+ink = rgb8(12, 36, 61)
+light = rgb8(255, 222, 148)
+tone = smoothstep(0.04, 0.91, luma(image))
+opacity(mix(ink, light, tone), alpha(image))

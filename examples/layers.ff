@@ -1,0 +1,4 @@
+# Composite a second image over the first with a circular mask.
+mask = circle(0.5, 0.5, 0.35)
+rim = opacity(rgb(1, 1, 1), circle(0.5, 0.5, 0.36))
+over(opacity(image2, mask), over(rim, gray(image)))

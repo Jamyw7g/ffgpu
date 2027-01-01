@@ -1,0 +1,8 @@
+# Load an OBJ and its neighboring MTL file, then reuse one mesh.
+background(rgb8(173, 218, 226))
+camera([1.28, 1.1, 4.3], [0,-.05,0], fov=33)
+sun([-.3, .9, 1.2], 3.3)
+boat = model("models/skiff.obj")
+draw(boat, at=[-.56, 0, .15], rotate=[0, 18, -5])
+draw(boat, at=[.92,-.08,-.86], rotate=[0,-22,7], scale=.67)
+draw(plane(80), at=[0, -.71, 0], fragment=mix(rgb8(26,102,146),rgb8(173,218,226),smoothstep(0,8,-world.z)))

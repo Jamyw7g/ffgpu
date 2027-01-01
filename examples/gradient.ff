@@ -1,0 +1,2 @@
+# Compute a color per pixel. u increases to the right and v increases downward.
+rgb(u, v, 0.35)

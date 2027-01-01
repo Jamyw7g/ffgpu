@@ -1,0 +1,11 @@
+# Custom projection, displacement along normals, UV sampling and rim lighting.
+camera([1.4, .95, 4.2])
+background(rgb8(14, 24, 36))
+tile = material(texture="models/pattern.png", metal=.35, rough=.31,
+                normal_map="models/normal.png", orm="models/orm.png")
+pulse = .062*sin(7*y + time*2.7)
+vertex = project(position + normal*pulse)
+rim = pow(1 - saturate(dot(normal, view)), 3)
+paint = sample(uv*2 + [.04*time, 0]).rgb
+fragment = mix(shaded, paint, .23) + rim*[.35,.62,.83]
+draw(sphere(1,96), tile)

@@ -1,0 +1,9 @@
+newmtl coral
+Kd .92 .22 .13
+Pr .43
+newmtl paper
+Kd 1 .94 .8
+Pr .76
+newmtl blue
+Kd .07 .29 .49
+Pr .42

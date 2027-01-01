@@ -1,0 +1,3 @@
+x = input(1048579)
+y = input(1048579)
+sum(x * y)

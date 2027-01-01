@@ -1,0 +1,431 @@
+{
+  "vendor": "apple",
+  "architecture": "metal-3",
+  "fallback": false,
+  "results": [
+    {
+      "name": "affine",
+      "values": [
+        0,
+        0,
+        1,
+        5,
+        11
+      ]
+    },
+    {
+      "name": "gradient",
+      "bytes": 921600
+    },
+    {
+      "name": "ball",
+      "centerDepth": 0.9875357747077942
+    }
+  ],
+  "browser": "Chrome 159.0.8154.113",
+  "examples": {
+    "compute": [
+      "affine",
+      "attention",
+      "dot",
+      "edges",
+      "gemm",
+      "hello",
+      "linear",
+      "map",
+      "normalize",
+      "predict",
+      "softmax"
+    ],
+    "render": [
+      "gradient",
+      "ink",
+      "layers",
+      "lens",
+      "mono",
+      "portrait",
+      "poster",
+      "sunset"
+    ],
+    "scene": [
+      "ball",
+      "boat",
+      "depth",
+      "paint",
+      "shaders",
+      "studio",
+      "tiles",
+      "transparency",
+      "vase",
+      "wave"
+    ]
+  },
+  "version": "0.3.2",
+  "size": [
+    321,
+    197
+  ],
+  "comparisons": {
+    "affine": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 0
+      },
+      "exported": {
+        "max_abs": 0
+      }
+    },
+    "attention": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 6.705522537231445e-08
+      },
+      "exported": {
+        "max_abs": 6.705522537231445e-08
+      }
+    },
+    "ball": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 1,
+        "depth_mismatches": 1,
+        "max_channel_error": 45,
+        "mean_channel_error": 0.00047835918844979996,
+        "max_depth_error": 0.010292768478393555
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 1,
+        "depth_mismatches": 1,
+        "max_channel_error": 45,
+        "mean_channel_error": 0.00047835918844979996,
+        "max_depth_error": 0.010292768478393555
+      }
+    },
+    "boat": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 1,
+        "max_channel_error": 42,
+        "mean_channel_error": 0.000861837215554185,
+        "max_depth_error": 0.0008355975151062012
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 1,
+        "max_channel_error": 42,
+        "mean_channel_error": 0.000861837215554185,
+        "max_depth_error": 0.0008355975151062012
+      }
+    },
+    "depth": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 0,
+        "mean_channel_error": 0,
+        "max_depth_error": 0
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 0,
+        "mean_channel_error": 0,
+        "max_depth_error": 0
+      }
+    },
+    "dot": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 0
+      },
+      "exported": {
+        "max_abs": 0
+      }
+    },
+    "edges": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 1.1920928955078125e-07
+      },
+      "exported": {
+        "max_abs": 1.1920928955078125e-07
+      }
+    },
+    "gemm": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 3.4332275390625e-05
+      },
+      "exported": {
+        "max_abs": 3.4332275390625e-05
+      }
+    },
+    "gradient": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "hello": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 0
+      },
+      "exported": {
+        "max_abs": 0
+      }
+    },
+    "ink": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 0
+      },
+      "exported": {
+        "max_channel_error": 0
+      }
+    },
+    "layers": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "lens": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "linear": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 2.6702880859375e-05
+      },
+      "exported": {
+        "max_abs": 2.6702880859375e-05
+      }
+    },
+    "map": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 0
+      },
+      "exported": {
+        "max_abs": 0
+      }
+    },
+    "mono": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "normalize": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 3.5762786865234375e-07
+      },
+      "exported": {
+        "max_abs": 3.5762786865234375e-07
+      }
+    },
+    "paint": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 1,
+        "depth_mismatches": 0,
+        "max_channel_error": 9,
+        "mean_channel_error": 0.0009053244145041669,
+        "max_depth_error": 2.4437904357910156e-06
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 1,
+        "depth_mismatches": 0,
+        "max_channel_error": 9,
+        "mean_channel_error": 0.0009053244145041669,
+        "max_depth_error": 2.4437904357910156e-06
+      }
+    },
+    "portrait": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "poster": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "predict": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 7.450580596923828e-09
+      },
+      "exported": {
+        "max_abs": 7.450580596923828e-09
+      }
+    },
+    "shaders": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 2,
+        "max_channel_error": 48,
+        "mean_channel_error": 0.0005337065325679586,
+        "max_depth_error": 0.6200000047683716
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 2,
+        "max_channel_error": 48,
+        "mean_channel_error": 0.0005337065325679586,
+        "max_depth_error": 0.6200000047683716
+      }
+    },
+    "softmax": {
+      "kind": "compute",
+      "direct": {
+        "max_abs": 9.313225746154785e-10
+      },
+      "exported": {
+        "max_abs": 9.313225746154785e-10
+      }
+    },
+    "studio": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 4,
+        "depth_mismatches": 0,
+        "max_channel_error": 26,
+        "mean_channel_error": 0.001921343517244651,
+        "max_depth_error": 1.3709068298339844e-06
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 4,
+        "depth_mismatches": 0,
+        "max_channel_error": 26,
+        "mean_channel_error": 0.001921343517244651,
+        "max_depth_error": 1.3709068298339844e-06
+      }
+    },
+    "sunset": {
+      "kind": "render",
+      "direct": {
+        "max_channel_error": 1
+      },
+      "exported": {
+        "max_channel_error": 1
+      }
+    },
+    "tiles": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0018343691193446875,
+        "max_depth_error": 2.384185791015625e-07
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0018343691193446875,
+        "max_depth_error": 2.384185791015625e-07
+      }
+    },
+    "transparency": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 0,
+        "max_channel_error": 27,
+        "mean_channel_error": 0.0017078609042174677,
+        "max_depth_error": 5.89713454246521e-06
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 2,
+        "depth_mismatches": 0,
+        "max_channel_error": 27,
+        "mean_channel_error": 0.0017078609042174677,
+        "max_depth_error": 5.89713454246521e-06
+      }
+    },
+    "vase": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0005060328605088793,
+        "max_depth_error": 1.2516975402832031e-06
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0005060328605088793,
+        "max_depth_error": 1.2516975402832031e-06
+      }
+    },
+    "wave": {
+      "kind": "scene",
+      "direct": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0021664531840536396,
+        "max_depth_error": 2.6226043701171875e-06
+      },
+      "exported": {
+        "pixels": 63237,
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "mean_channel_error": 0.0021664531840536396,
+        "max_depth_error": 2.6226043701171875e-06
+      }
+    }
+  }
+}

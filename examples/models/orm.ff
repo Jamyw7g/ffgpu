@@ -1,0 +1,5 @@
+# R = occlusion, G = roughness, B = metallic.
+edge = max(abs(fract(u*4)-.5),abs(fract(v*4)-.5))
+gap = smoothstep(.435,.48,edge)
+tone = noise(floor(u*4),floor(v*4)+3)
+rgb(1-.65*gap, .24+.19*tone+.45*gap, where(tone>.68,.83,.07))

@@ -1,0 +1,532 @@
+{
+  "examples": {
+    "affine": {
+      "hosts": {
+        "metal": {
+          "max_abs": 0.0
+        },
+        "vulkan": {
+          "max_abs": 0.0
+        }
+      },
+      "kind": "compute"
+    },
+    "attention": {
+      "hosts": {
+        "metal": {
+          "max_abs": 6.705522537231445e-08
+        },
+        "vulkan": {
+          "max_abs": 6.705522537231445e-08
+        }
+      },
+      "kind": "compute"
+    },
+    "ball": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 1,
+          "depth_mismatches": 1,
+          "max_channel_error": 45,
+          "max_depth_error": 0.010292768478393555,
+          "mean_channel_error": 0.00047835918844979996,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 1,
+          "depth_mismatches": 1,
+          "max_channel_error": 45,
+          "max_depth_error": 0.010292768478393555,
+          "mean_channel_error": 0.00047835918844979996,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 1,
+          "depth_mismatches": 1,
+          "max_channel_error": 45,
+          "max_depth_error": 0.010292768478393555,
+          "mean_channel_error": 0.00047835918844979996,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "boat": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 2,
+          "depth_mismatches": 1,
+          "max_channel_error": 42,
+          "max_depth_error": 0.0008355975151062012,
+          "mean_channel_error": 0.000861837215554185,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 2,
+          "depth_mismatches": 1,
+          "max_channel_error": 42,
+          "max_depth_error": 0.0008355975151062012,
+          "mean_channel_error": 0.0009646251403450511,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 2,
+          "depth_mismatches": 1,
+          "max_channel_error": 42,
+          "max_depth_error": 0.0008355975151062012,
+          "mean_channel_error": 0.000861837215554185,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "depth": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 0,
+          "max_depth_error": 0.0,
+          "mean_channel_error": 0.0,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 0,
+          "max_depth_error": 1.30385160446167e-08,
+          "mean_channel_error": 0.0,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 0,
+          "max_depth_error": 0.0,
+          "mean_channel_error": 0.0,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "dot": {
+      "hosts": {
+        "metal": {
+          "max_abs": 0.0
+        },
+        "vulkan": {
+          "max_abs": 0.0
+        }
+      },
+      "kind": "compute"
+    },
+    "edges": {
+      "hosts": {
+        "metal": {
+          "max_abs": 1.1920928955078125e-07
+        },
+        "vulkan": {
+          "max_abs": 1.1920928955078125e-07
+        }
+      },
+      "kind": "compute"
+    },
+    "gemm": {
+      "hosts": {
+        "metal": {
+          "max_abs": 3.4332275390625e-05
+        },
+        "vulkan": {
+          "max_abs": 3.4332275390625e-05
+        }
+      },
+      "kind": "compute"
+    },
+    "gradient": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "hello": {
+      "hosts": {
+        "metal": {
+          "max_abs": 0.0
+        },
+        "vulkan": {
+          "max_abs": 0.0
+        }
+      },
+      "kind": "compute"
+    },
+    "ink": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 0
+        },
+        "opengl": {
+          "max_channel_error": 0
+        },
+        "vulkan": {
+          "max_channel_error": 0
+        }
+      },
+      "kind": "render"
+    },
+    "layers": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "lens": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "linear": {
+      "hosts": {
+        "metal": {
+          "max_abs": 2.6702880859375e-05
+        },
+        "vulkan": {
+          "max_abs": 2.6702880859375e-05
+        }
+      },
+      "kind": "compute"
+    },
+    "map": {
+      "hosts": {
+        "metal": {
+          "max_abs": 0.0
+        },
+        "vulkan": {
+          "max_abs": 0.0
+        }
+      },
+      "kind": "compute"
+    },
+    "mono": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "normalize": {
+      "hosts": {
+        "metal": {
+          "max_abs": 3.5762786865234375e-07
+        },
+        "vulkan": {
+          "max_abs": 3.5762786865234375e-07
+        }
+      },
+      "kind": "compute"
+    },
+    "paint": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 1,
+          "depth_mismatches": 0,
+          "max_channel_error": 9,
+          "max_depth_error": 2.4437904357910156e-06,
+          "mean_channel_error": 0.0009053244145041669,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 1,
+          "depth_mismatches": 0,
+          "max_channel_error": 9,
+          "max_depth_error": 2.4437904357910156e-06,
+          "mean_channel_error": 0.0009053244145041669,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 1,
+          "depth_mismatches": 0,
+          "max_channel_error": 9,
+          "max_depth_error": 2.4437904357910156e-06,
+          "mean_channel_error": 0.0009053244145041669,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "portrait": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "poster": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "predict": {
+      "hosts": {
+        "metal": {
+          "max_abs": 7.450580596923828e-09
+        },
+        "vulkan": {
+          "max_abs": 7.450580596923828e-09
+        }
+      },
+      "kind": "compute"
+    },
+    "shaders": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 2,
+          "depth_mismatches": 2,
+          "max_channel_error": 48,
+          "max_depth_error": 0.6200000047683716,
+          "mean_channel_error": 0.0005337065325679586,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 2,
+          "depth_mismatches": 2,
+          "max_channel_error": 48,
+          "max_depth_error": 0.6200000047683716,
+          "mean_channel_error": 0.0005337065325679586,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 2,
+          "depth_mismatches": 2,
+          "max_channel_error": 48,
+          "max_depth_error": 0.6200000047683716,
+          "mean_channel_error": 0.0005337065325679586,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "softmax": {
+      "hosts": {
+        "metal": {
+          "max_abs": 9.313225746154785e-10
+        },
+        "vulkan": {
+          "max_abs": 9.313225746154785e-10
+        }
+      },
+      "kind": "compute"
+    },
+    "studio": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 4,
+          "depth_mismatches": 0,
+          "max_channel_error": 26,
+          "max_depth_error": 1.3709068298339844e-06,
+          "mean_channel_error": 0.001921343517244651,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 3,
+          "depth_mismatches": 0,
+          "max_channel_error": 26,
+          "max_depth_error": 1.3709068298339844e-06,
+          "mean_channel_error": 0.0017513481031674494,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 4,
+          "depth_mismatches": 0,
+          "max_channel_error": 26,
+          "max_depth_error": 1.3709068298339844e-06,
+          "mean_channel_error": 0.001921343517244651,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "sunset": {
+      "hosts": {
+        "metal": {
+          "max_channel_error": 1
+        },
+        "opengl": {
+          "max_channel_error": 1
+        },
+        "vulkan": {
+          "max_channel_error": 1
+        }
+      },
+      "kind": "render"
+    },
+    "tiles": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 2.384185791015625e-07,
+          "mean_channel_error": 0.0018343691193446875,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 1.7881393432617188e-07,
+          "mean_channel_error": 0.0018343691193446875,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 2.384185791015625e-07,
+          "mean_channel_error": 0.0018343691193446875,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "transparency": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 2,
+          "depth_mismatches": 0,
+          "max_channel_error": 27,
+          "max_depth_error": 5.89713454246521e-06,
+          "mean_channel_error": 0.0017078609042174677,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 2,
+          "depth_mismatches": 0,
+          "max_channel_error": 27,
+          "max_depth_error": 5.906447768211365e-06,
+          "mean_channel_error": 0.0017078609042174677,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 2,
+          "depth_mismatches": 0,
+          "max_channel_error": 27,
+          "max_depth_error": 5.89713454246521e-06,
+          "mean_channel_error": 0.0016762338504356627,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "vase": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 1.2516975402832031e-06,
+          "mean_channel_error": 0.0005060328605088793,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 1.2516975402832031e-06,
+          "mean_channel_error": 0.0005060328605088793,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 1.2516975402832031e-06,
+          "mean_channel_error": 0.0005060328605088793,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    },
+    "wave": {
+      "hosts": {
+        "metal": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 2.6226043701171875e-06,
+          "mean_channel_error": 0.0021664531840536396,
+          "pixels": 63237
+        },
+        "opengl": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 2.562999725341797e-06,
+          "mean_channel_error": 0.0021664531840536396,
+          "pixels": 63237
+        },
+        "vulkan": {
+          "color_mismatches": 0,
+          "depth_mismatches": 0,
+          "max_channel_error": 1,
+          "max_depth_error": 2.6226043701171875e-06,
+          "mean_channel_error": 0.002170406565776365,
+          "pixels": 63237
+        }
+      },
+      "kind": "scene"
+    }
+  },
+  "size": [
+    321,
+    197
+  ],
+  "version": "0.3.2"
+}

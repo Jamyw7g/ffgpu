@@ -1,0 +1,14 @@
+        let source = cfg.lights[i];
+        let delta = source.xyz - source.w*p;
+        let l = unit3(delta);
+        let intensity = cfg.radiance[i].xyz / max(dot(delta,delta), 0.0001);
+        let nl = max(dot(n,l), 0.0);
+        let h = unit3(v+l);
+        let nh = clamp(dot(n,h), 0.0, 1.0);
+        let denom = nh*nh*(a2-1.0)+1.0;
+        let distribution = a2/(pi*denom*denom);
+        let visibility = 0.25/((nv*(1.0-k)+k)*(nl*(1.0-k)+k));
+        let f = fresnel(f0, dot(v,h));
+        let spec = distribution*visibility*f;
+        let lambert = (vec3f(1.0)-f)*diffuse/pi;
+        result += (lambert+spec)*intensity*nl;

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Build the bilingual project website and audit its complete publication directory."""
+import argparse
+from html import escape
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+OUT = ROOT / "out"
+BASE = "https://jamyw7g.github.io/ffgpu/"
+REPO = "https://github.com/Jamyw7g/ffgpu"
+SAMPLES = {"affine": "affine", "sky": "guide/sky", "rim": "guide/rim"}
+MESSAGES = "reference ready modified busy running done filesCount result gpuDone noGpu timeout tooLarge inputError error busyFailed copied copyFail".split()
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def messages(lang):
+    return dict(line.split(" ", 1) for line in read(SITE / f"home.{lang}.txt").splitlines() if line)
+
+
+def render(site):
+    version = re.search(r'^version = "([^"]+)"', read(ROOT / "Cargo.toml"), re.M)[1]
+    examples = {key: "\n".join(line for line in read(ROOT / f"examples/{source}.ff").splitlines()
+                               if not line.startswith("#")).strip() for key, source in SAMPLES.items()}
+    inputs = json.loads(read(ROOT / "examples/affine.json"))["x"]
+    translations = {lang: messages(lang) for lang in ["en", "zh"]}
+    if translations["en"].keys() != translations["zh"].keys():
+        raise ValueError("The homepage translations are out of sync")
+    for lang, words in translations.items():
+        data = {"ui": {key: words[key] for key in MESSAGES}, "examples": examples, "inputs": inputs}
+        params = dict(words, version=version, base=BASE, repoUrl=REPO, lang=lang, initial=examples["affine"],
+                      locale="en" if lang == "en" else "zh-Hans", other="zh-Hans" if lang == "en" else "en",
+                      page="en.html" if lang == "en" else "", switch="./" if lang == "en" else "en.html")
+        fields = {key: escape(value) for key, value in params.items()}
+        fields["data"] = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+        page = re.sub(r"\{\{(\w+)\}\}", lambda match: fields[match[1]], read(SITE / "index.html"))
+        (site / (params["page"] or "index.html")).write_text(page, encoding="utf-8")
+
+
+def notices(dest):
+    # Package the public licenses of the actual WASM dependency set, excluding build metadata.
+    rust = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()) / "share/doc/rust"
+    packages = json.loads(subprocess.check_output([
+        "cargo", "metadata", "--locked", "--format-version=1",
+        "--filter-platform", "wasm32-unknown-unknown", "--no-default-features"]))["packages"]
+    with ZipFile(dest, "w", compression=ZIP_DEFLATED) as z:
+        def include(file, target):
+            z.writestr("THIRD-PARTY/" + target, file.read_bytes())
+
+        include(rust / "COPYRIGHT-library.html", "rust/COPYRIGHT-library.html")
+        for path in sorted((rust / "licenses").iterdir()):
+            if path.is_file():
+                include(path, "rust/licenses/" + path.name)
+        index = []
+        for package in sorted(packages, key=lambda item: item["id"]):
+            if package["name"] == "ffgpu":
+                continue
+            label = package["name"] + "-" + package["version"]
+            index.append(f"{label}  {package['license']}")
+            folder = Path(package["manifest_path"]).parent
+            copies = [p for p in sorted(folder.iterdir()) if p.is_file() and
+                      p.name.lower().startswith(("license", "licence", "copying", "notice", "copyright"))]
+            if not copies:
+                if package["license"] != "Apache-2.0":
+                    raise ValueError("Review license for " + label)
+                copies = [rust / "licenses/Apache-2.0.txt"]
+            for path in copies:
+                include(path, label + "/" + path.name)
+        z.writestr("THIRD-PARTY/dependencies.txt", "\n".join(index) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reuse-wasm", action="store_true", help="reuse the compiler from scripts/build-browser")
+    options = parser.parse_args()
+    os.chdir(ROOT)
+    if not options.reuse_wasm:
+        subprocess.run(["sh", "scripts/build-browser"], check=True)
+    OUT.mkdir(exist_ok=True)
+    dest = OUT / "site"
+    if dest.exists() and (dest.is_symlink() or not (dest / ".nojekyll").is_file()):
+        raise SystemExit("Unexpected out/site directory. Choose an empty build destination.")
+    with TemporaryDirectory(dir=OUT) as temp:
+        site = Path(temp) / "site"
+        (site / "browser").mkdir(parents=True)
+        (site / ".nojekyll").touch()
+        for name in ("style.css", "home.mjs", "compiler.mjs", "archive.mjs", "mark.svg"):
+            shutil.copyfile(SITE / name, site / name)
+        for name in ("ffgpu.mjs", "render.mjs", "webgpu.mjs", "scene.mjs"):
+            shutil.copyfile(ROOT / "runtime" / name, site / "browser" / name)
+        shutil.copyfile(OUT / "browser/ffgpu.wasm", site / "browser/ffgpu.wasm")
+        notices(site / "notices.zip")
+        render(site)
+        subprocess.run([sys.executable, "scripts/build-docs", "--site", site], check=True)
+        subprocess.run([sys.executable, "scripts/check-privacy", site.relative_to(ROOT)], check=True)
+        # Only replace a previous site after all of the new files passed validation.
+        if dest.exists():
+            dest.rename(Path(temp) / "previous")
+        site.rename(dest)
+    print("Website ready in out/site")
+
+
+if __name__ == "__main__":
+    main()

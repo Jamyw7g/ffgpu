@@ -1,0 +1,7 @@
+# Colored tiles separated by grout.
+a = abs(fract(u*4)-.5)
+b = abs(fract(v*4)-.5)
+tone = noise(floor(u*4),floor(v*4)+3)
+base = mix(rgb8(9,68,78),rgb8(63,193,168),tone)
+glaze = mix(base,rgb8(237,127,49),where(tone>.68,1,0))
+mix(glaze,rgb8(204,202,190),smoothstep(.447,.48,max(a,b)))

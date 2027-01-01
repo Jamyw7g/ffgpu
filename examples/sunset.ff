@@ -1,0 +1,55 @@
+# Dusk without input images. The origin is at the top left.
+aspect = width / height
+sun_x = (u - 0.635) * aspect
+sun_y = v - 0.39
+distance = length(sun_x, sun_y)
+horizon = 0.643
+depth = max(v - horizon, 0)
+
+# Sky and wispy clouds.
+dusk = mix(rgb8(25, 32, 78), rgb8(165, 100, 157), smoothstep(-0.04, 0.35, v))
+sky = mix(dusk, rgb8(255, 138, 113), smoothstep(0.16, 0.47, v))
+haze = mix(sky, rgb8(255, 196, 126), smoothstep(0.4, 0.59, v))
+lit = mix(haze, rgb8(255, 190, 121), 0.72 * exp(-5 * distance))
+clouds = noise(u * 5, v * 37 + 45) + 0.46 * noise(u * 13 + 7, v * 96)
+wisps = smoothstep(0.89, 1.3, clouds) * smoothstep(0.065, 0.3, v)
+air = mix(lit, rgb8(255, 201, 151), 0.46 * wisps)
+halo = mix(air, rgb8(255, 213, 139), 0.95 * exp(-9 * distance))
+solar = mix(rgb8(255, 251, 207), rgb8(255, 210, 128), smoothstep(0.3, 0.49, v))
+sun = mix(halo, solar, circle(0.635, 0.39, 0.101))
+
+# Reuse the mountain silhouette for the reflection and distort it with ripples.
+ripple = noise(u * 30, v * 470) - 0.5
+wave = noise(u * 9 + 30, v * 213) - 0.5
+sand = noise(u * 120, v * 950) - 0.5
+wobble = (ripple + 0.52 * wave + 0.53 * sand) * (0.008 + 0.12 * depth)
+mirror = min(v, horizon - depth + wobble)
+slope = abs(u - 0.63)
+far = (0.501 - 0.22 * slope + 0.080 * noise(13 * u, 13.9)
+    + 0.037 * noise(39 * u, 0.85) + 0.015 * noise(137 * u, 5.6) + 0.006 * noise(390 * u, 31))
+ridge = (0.551 - 0.46 * slope + 0.11 * noise(u * 7 + 2.1, 3)
+    + 0.044 * noise(u * 20, 24.1) + 0.018 * noise(u * 113, 4) + 0.006 * noise(u * 491, 2))
+near = (0.645 - 0.39 * slope + 0.065 * noise(8 * u, 7)
+    + 0.025 * noise(u * 33, 37) + 0.011 * noise(u * 103, 11) + 0.005 * noise(u * 534, 21))
+shore = (0.686 - 0.3 * slope + 0.047 * noise(11 * u, 23)
+    + 0.008 * noise(90 * u, 3) + 0.009 * noise(630 * u, 7))
+a1 = smoothstep(far, far + 1.5 / height, mirror)
+a2 = smoothstep(ridge, ridge + 1.5 / height, mirror)
+a3 = smoothstep(near, near + 1.5 / height, mirror)
+a4 = smoothstep(shore, shore + 1.5 / height, mirror)
+glow = exp(-4 * abs(sun_x))
+range1 = mix(sun, mix(rgb8(167, 84, 136), rgb8(255, 166, 118), glow), a1)
+range2 = mix(range1, mix(rgb8(100, 66, 126), rgb8(239, 117, 116), glow), a2)
+range3 = mix(range2, mix(rgb8(59, 48, 103), rgb8(169, 83, 124), glow), a3)
+mountains = mix(range3, mix(rgb8(27, 33, 73), rgb8(109, 68, 114), glow), a4)
+
+# Lake, ripples and a trail of golden light.
+pool = mix(rgb8(240, 130, 130), rgb8(39, 41, 92), smoothstep(0, 0.36, depth))
+water = mix(pool, mountains, 0.54 - depth)
+light = exp(-6.2 * abs(sun_x + wobble))
+reflected = mix(water, rgb8(255, 163, 95), light * (0.93 - depth))
+spark = smoothstep(0.22, 0.5, ripple + wave + 0.32 * sand + 0.27 - 3.8 * abs(sun_x) - 0.6 * depth)
+lake = mix(reflected, rgb8(255, 237, 166), spark * (1 - depth))
+scene = mix(mountains, lake, smoothstep(horizon - 0.001, horizon + 0.001, v))
+grain = (noise(x, y) - 0.5) * 0.055
+scene + rgba(grain, grain, grain, 0)

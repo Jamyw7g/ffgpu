@@ -1,0 +1,36 @@
+# Two samples produce a refracting glass sphere. Distances use image height.
+cx = 0.57
+cy = 0.51
+radius = 0.285
+aspect = width / height
+dx = (u - cx) * aspect / radius
+dy = (v - cy) / radius
+r = length(dx, dy)
+z = sqrt(max(0, 1 - r * r))
+inside = circle(cx, cy, radius)
+
+# The inverted view through the sphere compresses more near the rim.
+bend = 0.46 + 0.29 * (1 - z)
+glass = sample(image, cx - dx * bend / aspect, cy - dy * bend)
+reflex = sample(image, cx + dx * 0.37 / aspect, cy + dy * 0.37)
+fresnel = 0.07 + 0.83 * exp(-7.5 * z)
+ball = mix(glass, reflex, fresnel)
+
+# Rim, curved highlight and transmitted light at the bottom.
+dark = smoothstep(0.76, 0.978, r)
+rim = exp(-64 * abs(r - 0.987))
+top = exp(-7 * length(dx + 0.37, dy + 0.68))
+arc = exp(-65 * abs(r - 0.91)) * smoothstep(0.71, 1.26, -dx - dy)
+glint = exp(-31 * length(dx + 0.35, dy + 0.71))
+lower = exp(-18 * abs(r - 0.88)) * smoothstep(0.68, 1.26, dx + dy)
+body = mix(ball, rgb8(27, 25, 59), 0.39 * dark)
+warm = mix(body, rgb8(255, 210, 127), 0.6 * lower)
+brightness = clamp(0.76 * rim + 0.48 * top + 0.64 * arc + glint, 0, 1)
+sphere = mix(warm, rgb8(255, 252, 241), brightness)
+
+# Keep the original alpha channel.
+back = mix(image, gray(image), 0.57)
+shade = 0.38 * exp(-2.9 * max(0, length(dx - 0.03, dy - 0.15) - 0.83))
+outside = mix(back, rgb8(18, 18, 51), shade)
+result = mix(outside, sphere, inside)
+rgba(red(result), green(result), blue(result), alpha(image))

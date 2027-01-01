@@ -1,0 +1,17 @@
+#!/bin/sh
+# Run the bundled CLI with the local macOS Vulkan runtime. Leave the caller's environment alone.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+runtime="$root/target/vulkan"
+if [ -f "$runtime/lib/libvulkan.dylib" ] && [ -f "$runtime/lib/libMoltenVK.dylib" ]; then
+    export DYLD_LIBRARY_PATH="$runtime/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+    export VK_DRIVER_FILES="$runtime/etc/vulkan/icd.d/MoltenVK_icd.json"
+    export MVK_CONFIG_LOG_LEVEL="${MVK_CONFIG_LOG_LEVEL:-1}"
+fi
+case "${1:-}" in
+    compiled) shift; exec "$root/target/compiled-vulkan" "$@" ;;
+    native) shift; exec "$root/target/ffgpu-native" vulkan "$@" ;;
+    info) shift; set -- info --backend vulkan "$@" ;;
+    scene|render|eval|run|bench) program=$1; shift; set -- "$program" --device vulkan "$@" ;;
+esac
+exec "$root/target/release/ffgpu" "$@"

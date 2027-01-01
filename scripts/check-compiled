@@ -1,0 +1,55 @@
+#!/bin/sh
+# Build and run native applications with compiler output only. macOS, C++17.
+set -eu
+cd "$(dirname "$0")/.."
+case "$#" in
+    0) ;;
+    1) test "$1" = --vulkan || { echo "Usage: scripts/check-compiled [--vulkan]" >&2; exit 2; } ;;
+    *) echo "Usage: scripts/check-compiled [--vulkan]" >&2; exit 2 ;;
+esac
+compiler=${FFGPU:-target/release/ffgpu}
+cxx=${CXX:-clang++}
+base=target/compiled-check
+mkdir -p "$base"
+printf 'invert(image)\n' > "$base/invert.ff"
+"$compiler" compile examples/affine.ff -t metal,vulkan --cpp affine -o "$base/affine"
+"$compiler" compile examples/predict.ff -t metal --cpp predict -o "$base/predict"
+"$compiler" compile examples/gradient.ff --size 640x360 -t opengl,metal --cpp gradient -o "$base/gradient"
+"$compiler" compile "$base/invert.ff" --size 640x360 -t metal --cpp invert -o "$base/invert"
+"$compiler" compile examples/studio.ff --size 321x197 --aa 4 -t metal,opengl --cpp studio -o "$base/studio"
+
+compile_native() {
+    "$cxx" -std=c++17 -Wall -Wextra -O2 "$@"
+}
+compile_metal() {
+    compile_native -fobjc-arc -framework Metal -framework Foundation "$@"
+}
+compile_metal -I"$base/affine" examples/compiled/metal.mm -o "$base/metal"
+compile_native -I"$base/gradient" examples/compiled/opengl.cpp -framework OpenGL -o "$base/opengl"
+compile_metal -I"$base/studio" examples/compiled/scene.mm -framework ImageIO -framework CoreGraphics -o "$base/scene"
+compile_native -fobjc-arc -I"$base/studio" examples/compiled/scene_gl.mm -framework OpenGL \
+    -framework Foundation -framework ImageIO -framework CoreGraphics -o "$base/scene-gl"
+compile_metal -I"$base/predict" -I"$base/gradient" -I"$base/invert" tests/compiled.mm -o "$base/chain"
+test "$("$base/metal")" = "0 0 1 5 11"
+test "$("$base/opengl")" = "640 x 360, first pixel 0 0 89 255"
+"$base/chain"
+for api in metal opengl; do
+    program="$base/scene"
+    if test "$api" = opengl; then program="$base/scene-gl"; fi
+    "$program" "$base/studio" "$base/$api.png" "$base/$api.f32"
+    test "$(wc -c < "$base/$api.f32")" -eq $((321 * 197 * 4))
+    if test -x target/ffgpu-native; then
+        target/ffgpu-native "$api" "$base/studio" -o "$base/ref.png" --depth-raw "$base/ref.f32"
+        cmp "$base/$api.png" "$base/ref.png"
+        cmp "$base/$api.f32" "$base/ref.f32"
+        echo "$api color and depth match the independent manifest reader"
+    fi
+done
+if test "$#" = 1; then
+    : "${VULKAN_SDK:?Set VULKAN_SDK to the root containing include/ and lib/}"
+    compile_native -I"$base/affine" -I"$VULKAN_SDK/include" examples/compiled/vulkan.cpp \
+        -L"$VULKAN_SDK/lib" -lvulkan "-Wl,-rpath,$VULKAN_SDK/lib" -o "$base/vulkan"
+    test "$("$base/vulkan")" = "0 0 1 5 11"
+    echo "Vulkan compute passed"
+fi
+echo "Generated native commands passed"

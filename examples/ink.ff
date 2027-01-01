@@ -1,0 +1,5 @@
+# Deep blue outlines on fine paper.
+line = smoothstep(0.015, 0.25, edges(image))
+paper = rgb8(251, 243, 223)
+ink = rgb8(27, 52, 81)
+opacity(mix(paper, ink, line), alpha(image))

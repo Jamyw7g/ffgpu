@@ -1,0 +1,2 @@
+# One line is enough. A camera, lighting and a depth buffer are provided.
+draw(sphere(), rgb8(255, 114, 47))

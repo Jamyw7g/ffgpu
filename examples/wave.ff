@@ -1,0 +1,13 @@
+# Vertex displacement, normals, interpolation and fragment shading.
+camera([2.8, 2.5, 4.2], fov=36)
+background(rgb8(9, 16, 37))
+sun([-.4, 1, .45], power=3.2)
+phase = 5*x + 2*z - time*2.4
+wave = .2 * sin(phase)
+slope = cos(phase)
+vertex = position + [0, wave, 0]
+ramp = mix(rgb8(20, 72, 192), rgb8(63, 241, 207), varying.x)
+grid = min(abs(fract(u*24)-.5), abs(fract(v*24)-.5))
+fragment = ramp * shaded + .35 * (1 - smoothstep(.01, .045, grid))
+draw(plane(3.3, 128), [1, 1, 1],
+     normal=[-slope, 1, -.4*slope], varying=.5 + 2.5*wave)

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FFGPU · Image Lab</title>
+<style>
+:root{--bg:#121315;--panel:#1c1e21;--text:#f7f6f3;--muted:#aaaeb6;--line:#333538;--accent:#ffbc91;--cut:26%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+button,summary,input{font:inherit;cursor:pointer}
+button{border:1px solid var(--line);color:inherit;background:#222427;padding:0 16px;height:40px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+button:hover,summary:hover{background:#2c2e32}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.5}
+svg{flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
+#save{color:#221813;background:var(--accent);border-color:transparent;font-weight:600}
+#save:hover{background:#ffceb0}
+header{border-bottom:1px solid #2c2e31;background:#17181a}
+.wrap{width:min(1440px,92vw);margin:auto}
+.head,.row,.brand,.actions,.status,.meta,.tools,summary{display:flex;align-items:center}
+.head{min-height:77px;justify-content:space-between;gap:20px}
+.brand{font:700 22px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.6px;gap:11px}
+.brand svg{width:33px;height:32px;color:var(--accent)}
+.brand small{font-size:14px;font-weight:500;letter-spacing:.5px;color:#bcbfc6;border-left:1px solid var(--line);margin-left:6px;padding:3px 0 3px 17px}
+.actions,.tools{gap:10px}
+.status{font:12px ui-monospace,monospace;gap:7px;color:#bfc5c7;margin-right:16px}
+.status::before{content:"";width:7px;height:7px;background:#c2bdbc;border-radius:50%}
+.status.live::before{background:#77dfad;box-shadow:0 0 10px #77dfad44}
+main{padding:clamp(22px,4vh,45px) 0 35px}
+.row{justify-content:space-between;margin-bottom:18px;gap:10px}
+h1{font-size:23px;font-weight:600;margin:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:46vw}
+.meta{gap:12px;color:var(--muted);font:12px/1.4 ui-monospace,monospace}
+.meta span{border-left:1px solid var(--line);padding-left:12px}
+.link{height:32px;background:transparent;border:0;font-size:13px;padding:0 8px;color:#c5c8cc}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,22vw,310px);gap:24px;align-items:start}
+.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;aspect-ratio:16/9;background:repeating-conic-gradient(#313337 0 25%,#393b3e 0 50%) 0/24px 24px}
+.stage:focus-within,.stage.drag{outline:2px solid var(--accent);outline-offset:4px}
+canvas{width:100%;height:100%;display:block}
+.stage canvas{position:absolute;inset:0}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.label{position:absolute;top:18px;background:#0b0b0d9e;backdrop-filter:blur(10px);font-size:12px;font-weight:500;padding:5px 12px;border:1px solid #ffffff20;border-radius:7px;pointer-events:none}
+#left{left:18px}#right{right:18px}
+#divider{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 6px #13131345;pointer-events:none}
+#knob{background:#fff;color:#28282c;width:38px;height:38px;border-radius:100%;display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 16px #23182e4a}
+#knob svg{width:22px;height:22px}
+#split{display:block;position:absolute;inset:0;width:100%;margin:0;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#tip{display:flex;justify-content:space-between;align-items:center;color:var(--muted);margin:11px 0 0;font-size:13px;min-height:32px;gap:8px}
+aside{background:var(--panel);border:1px solid #303236;border-radius:14px;padding:16px 12px}
+h2{font-size:15px;line-height:1.4;font-weight:600;margin:0 7px 13px}
+#styles{display:grid;gap:7px}
+.style{height:auto;width:100%;background:transparent;justify-content:start;gap:13px;padding:9px;border:1px solid transparent;text-align:left;border-radius:10px}
+.style canvas{flex:none;object-fit:cover;width:clamp(62px,5.1vw,77px);height:clamp(49px,4vw,59px);border-radius:6px;background:#2e3034}
+.style span{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.style small{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:400}
+.style svg{display:none;margin-left:auto;color:var(--accent)}
+.style[aria-pressed=true]{background:#ffb6820d;border-color:#ffbc91a3;color:var(--accent)}
+.style[aria-pressed=true] svg{display:block}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+summary{list-style:none;padding:16px 18px;gap:11px;font-weight:500;background:var(--panel)}
+summary::-webkit-details-marker{display:none}
+summary svg:first-child{color:var(--accent)}
+summary svg:last-child{margin-left:auto;color:var(--muted);transition:transform .18s}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+#sourceFile{font:12px ui-monospace,monospace;color:var(--muted)}
+pre{margin:0;max-height:420px;overflow:auto;color:#fae2cd;border-top:1px solid var(--line);padding:19px 21px;tab-size:2;font:14px/1.75 ui-monospace,Menlo,monospace;background:#17181b}
+#notice{font-size:13px;margin-top:15px;color:#f9bd94}
+[hidden]{display:none!important}
+@media(max-width:1020px){
+.grid{grid-template-columns:minmax(0,1fr);gap:15px}aside{padding:0;border:0;background:none}
+h2,.style svg,.style[aria-pressed=true] svg,.style small{display:none}
+#styles{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.style{background:var(--panel);display:flex;flex-direction:column;gap:8px;text-align:center;padding:6px}
+.style canvas{width:100%;height:auto;aspect-ratio:16/9}
+.style span{font-size:13px}.head{min-height:69px}.status{margin-right:5px}
+}
+@media(max-width:690px){
+.wrap{width:93vw}.head{gap:6px;min-height:60px}.brand{font-size:18px;gap:7px}.brand svg{width:26px}.actions{gap:7px}.brand small,.status,.meta span{display:none}
+button{font-size:13px;padding:0 10px;height:35px;gap:6px}.actions svg{width:15px}.meta{font-size:11px}
+h1{font-size:18px;max-width:55vw}.row{margin-bottom:12px}.tools{gap:3px}
+.link{font-size:12px}.label{top:9px;font-size:11px;padding:3px 6px}#left{left:9px}#right{right:9px}
+#knob{width:29px;height:29px}#tip{font-size:12px;margin-top:6px}#styles{gap:5px}#tip .link{white-space:nowrap}.style{padding:4px;gap:5px}.style span{font-size:12px}
+summary{padding:13px}pre{font-size:12px}.stage{border-radius:10px}
+}
+@media(max-width:520px){
+#styles{display:flex;overflow:auto;scroll-snap-type:x proximity;padding:0 0 5px}
+.style{min-width:100px;flex:1;scroll-snap-align:start}
+.row{flex-wrap:wrap}h1{max-width:100%}.meta{gap:4px}
+.actions svg{display:none}.head .actions button{white-space:nowrap;padding:0 8px}
+}
+@media(max-width:350px){.brand svg{display:none}.head{flex-wrap:wrap;padding:10px 0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="head wrap">
+  <div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path stroke="none" fill="currentColor" d="M2 27L14 5H33L29 12H18L16 16H26L22 23H12L9 29H2Z"/><path stroke="none" fill="currentColor" opacity=".55" d="M15 29l2.4-4.3h13L28 29z"/></svg>FFGPU<small>Image Lab</small></div>
+  <div class="actions">
+   <span id="status" class="status" role="status">Loading</span>
+   <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <button id="open" disabled><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>Open image</button>
+   <button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Save PNG</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="row">
+  <h1 id="title">Lake at Sunset</h1>
+  <div class="meta">1920 × 1080<span>RGBA8</span><button id="reset" class="link" hidden>Reset image</button></div>
+ </div>
+ <div class="grid">
+  <section>
+   <div class="stage" id="stage">
+    <canvas id="after" aria-label="Rendered image"></canvas>
+    <canvas id="before" aria-label="Original"></canvas>
+    <span class="label" id="left">Original</span><span class="label" id="right">Glass Sphere</span>
+    <div id="divider"><div id="knob"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></div></div>
+    <input type="range" min="0" max="100" step="0.1" value="26" id="split" aria-label="Original image percentage">
+   </div>
+   <div id="tip">
+    <span id="guide">Drag the divider to compare images</span>
+    <button class="link" id="toggle">Full view</button>
+   </div>
+  </section>
+  <aside>
+   <h2>Effects</h2>
+   <div id="styles"></div>
+  </aside>
+ </div>
+ <div id="notice" hidden role="alert"></div>
+ <details>
+   <summary><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg>View source <span id="sourceFile"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+   <pre id="source"></pre>
+ </details>
+</main>
+<script type="module">
+/*FFGPU_RUNTIME*/
+const bundle = /*FFGPU_BUNDLE*/null;
+const $ = id => document.getElementById(id);
+if (!bundle) {
+  $("notice").hidden = false;
+  $("notice").textContent = "Run node scripts/preview.mjs and open out/ffgpu-render.html.";
+} else {
+  await start(bundle);
+}
+async function start({width, height, items}) {
+  const [scene,...effects] = items;
+  let device, active = 0, base, original, frames, sourceName, busy = false;
+  const views = new Map();
+  const W = width, H = height;
+  const createCanvas = () => {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    return c;
+  };
+  const setBusy = flag => {
+    busy = flag;
+    $("open").disabled = !device || flag;
+    $("reset").disabled = flag;
+    $("save").disabled = flag || !frames;
+  };
+  function notice(text="") {
+    $("notice").textContent = text;
+    $("notice").hidden = !text;
+  }
+  function showSplit(value) {
+    $("split").value = value;
+    $("stage").style.setProperty("--cut",value+"%");
+    $("divider").hidden = value === 0 || value === 100;
+    $("left").hidden = value < 15;
+    $("right").hidden = value > 82;
+    $("toggle").textContent = value === 0 ? "Compare" : "Full view";
+  }
+  $("split").oninput = e => showSplit(+e.target.value);
+  $("toggle").onclick = () => showSplit(+$("split").value === 0 ? 50 : 0);
+  function paint(dest, src) {
+    dest.width = src.width; dest.height = src.height;
+    dest.getContext("2d").drawImage(src, 0, 0);
+  }
+  function select(i) {
+    if (!frames) return;
+    active = i;
+    const item = effects[i];
+    for (const [j,button] of [...$("styles").children].entries()) {
+      button.setAttribute("aria-pressed", String(i === j));
+    }
+    paint($("after"), frames[i]);
+    $("right").textContent = item.title;
+    $("sourceFile").textContent = item.id + ".ff";
+    $("source").textContent = item.source + (sourceName ? "" : "\n\n# sunset.ff · Source image generator\n" + scene.source);
+  }
+  for (const [i,item] of effects.entries()) {
+    const button = document.createElement("button");
+    button.className = "style";
+    button.innerHTML = '<canvas aria-hidden="true"></canvas><span></span><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>';
+    const span = button.querySelector("span");
+    span.textContent = item.title;
+    const small = document.createElement("small");
+    small.textContent = item.summary;
+    span.append(small);
+    button.onclick = () => select(i);
+    $("styles").append(button);
+  }
+  function display(input, output, name) {
+    sourceName = name; base = input; frames = output;
+    $("reset").hidden = !name;
+    $("title").textContent = name || scene.title;
+    paint($("before"), base);
+    [...$("styles").children].forEach((button,i) => {
+      const c = button.querySelector("canvas");
+      c.width = 192; c.height = 108;
+      c.getContext("2d").drawImage(output[i], 0, 0, 192, 108);
+    });
+    select(active);
+  }
+  const fromPixels = bytes => {
+    const c = createCanvas();
+    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer), W, H), 0, 0);
+    return c;
+  };
+  async function compile(item) {
+    const url = new URL(item.id + "/manifest.json", location.href);
+    const session = await loadPicture(device, url, u => item.files[u.pathname.split("/").pop()]);
+    views.set(item.id, session);
+  }
+  async function apply(input, name) {
+    const data = input.getContext("2d").getImageData(0, 0, W, H).data;
+    const image = {width:W, height:H, data};
+    const output = await Promise.all(effects.map(async item => fromPixels(await views.get(item.id).run({image}))));
+    display(input, output, name);
+  }
+  async function importFile(file) {
+    if (busy || !device || !file) return;
+    setBusy(true);
+    try {
+      if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw Error("Choose a PNG, JPEG or WebP image.");
+      const bitmap = await createImageBitmap(file);
+      const c = createCanvas();
+      try {
+        const s = Math.max(W/bitmap.width, H/bitmap.height);
+        const w = bitmap.width*s, h = bitmap.height*s;
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bitmap, (W-w)/2, (H-h)/2, w, h);
+      } finally { bitmap.close(); }
+      await apply(c, file.name);
+      notice("The preview is center-cropped to 16:9. Your file stays on this device. Use the CLI to export at full size.");
+    } catch (e) { notice("Could not open the image. " + e.message); }
+    finally { setBusy(false); }
+  }
+  $("file").onchange = e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    importFile(file);
+  };
+  $("open").onclick = () => $("file").click();
+  $("stage").ondragover = e => {e.preventDefault(); if (device) $("stage").classList.add("drag");};
+  $("stage").ondragleave = () => $("stage").classList.remove("drag");
+  $("stage").ondrop = e => {e.preventDefault(); $("stage").classList.remove("drag"); importFile(e.dataTransfer.files[0]);};
+  $("reset").onclick = async () => {
+    setBusy(true);
+    try { await apply(original); notice(); }
+    catch (e) { notice(e.message); }
+    finally { setBusy(false); }
+  };
+  $("save").onclick = () => {
+    const a = document.createElement("a");
+    a.download = "ffgpu-" + effects[active].id + ".png";
+    frames[active].toBlob(blob => {
+      if (!blob) return notice("Could not export the PNG.");
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }, "image/png");
+  };
+  async function fallback() {
+    device = null;
+    const [input,...output] = await Promise.all(items.map(async item => {
+      const img = new Image();
+      img.src = item.png; await img.decode();
+      const c = createCanvas();
+      paint(c,img); return c;
+    }));
+    display(input,output);
+    $("status").className = "status";
+    $("status").textContent = "Offline";
+    notice("Showing pre-rendered images. To use your own images, open this page in a browser with WebGPU enabled.");
+  }
+  setBusy(true);
+  try {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) throw Error("WebGPU unavailable");
+    device = await requestGraphicsDevice(adapter);
+    await Promise.all(items.map(compile));
+    original = fromPixels(await views.get(scene.id).run());
+    await apply(original);
+    $("status").className = "status live";
+    $("status").textContent = "WebGPU";
+    device.lost.then(async info => {
+      if (info.reason !== "destroyed") {
+        setBusy(true); await fallback(); setBusy(false);
+      }
+    });
+  } catch (e) {
+    console.warn(e);
+    await fallback();
+  } finally { setBusy(false); }
+}
+</script>
+</body>
+</html>

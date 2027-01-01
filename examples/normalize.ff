@@ -1,0 +1,4 @@
+x = input(2048, 513)
+centered = x - rowmean(x)
+variance = rowmean(centered * centered)
+centered / sqrt(variance + 1e-5)

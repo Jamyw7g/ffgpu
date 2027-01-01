@@ -1,0 +1,9 @@
+# Translucent surfaces test depth, skip depth writes and sort back to front by center.
+camera([0,0,4], ortho=3.0)
+background(rgb8(21, 31, 53))
+a = material(rgb8(61,225,215), alpha=.55, unlit=true)
+b = material(rgb8(247,120,49), alpha=.8, unlit=true)
+panel = plane(1.55)
+draw(panel, a, rotate=[90,0,12], at=[-.45, .05, .36])
+draw(panel, b, rotate=[90,0,-18], at=[.45, -.05, -.36])
+draw(sphere(.58), [.97,.91,.78])

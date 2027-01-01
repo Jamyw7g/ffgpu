@@ -1,0 +1,40 @@
+# Still life with a glazed GLB vase, brushed brass and a terracotta ring.
+camera([.95, 2.95, 7], [.035, 1.085, 0], fov=27.7)
+background(rgb8(76, 119, 137))
+ambient([.325, .39, .44])
+sun([-.72, 1.1, .75], 2.34, [1, .91, .78])
+sun([.43, .25, -.9], 2.1, [.66, .88, 1])
+point([1.65, 2.94, 2.3], 5.5, [1, .67, .42])
+
+# Paint soft contact shadows in the floor shader.
+p = world.xz
+plinth = length((p - [-.70, -.07]) * [.91, .91])
+ring = length((p - [1.12, .05]) * [1.42, 2.38])
+orb = length((p - [.65, .99]) * [2, 2.76])
+contact = .68*exp(-.82*plinth*plinth*plinth*plinth) + .68*exp(-3.0*ring*ring) + .91*exp(-5.8*orb*orb)
+cast = length((p - [.35, -.49])*[.55, 1.0])
+shadow = saturate(contact + .43*exp(-cast*cast))
+floor_color = mix(rgb8(219, 227, 217), rgb8(76, 119, 137), smoothstep(-.4, 10, -world.z))
+draw(plane(150), fragment=floor_color * (1 - .79*shadow) + .065*exp(-.23*dot(p+3,p+3)))
+
+# Pedestal and thin gold trim.
+teal = material(rgb8(18, 61, 77), metal=.24, rough=.37)
+gold = material(rgb8(248, 181, 79), metal=.81, rough=.235)
+draw(cylinder(1.01,.1,128), gold, at=[-.75,.05,-.04])
+h = length(p - [-.75, -.04])
+shade = 1 - .83*exp(-4.8*h*h)
+draw(cylinder(1.1,.275,128), teal, at=[-.75,.2175,-.04], fragment=shaded * shade)
+draw(torus(1.094,.009,144), gold, at=[-.75,.321,-.04])
+draw(model("models/vase.glb", fit=2.23), at=[-.75,1.448,-.04], rotate=[0,-4,0])
+
+# Carve fine ridges into the ring in the vertex stage and adjust its normals.
+ribs = 116*pi*u
+offset = .008 * cos(ribs)
+side = [cos(2*pi*u), 0, -sin(2*pi*u)]
+clay = material(rgb8(224, 78, 38), rough=.64)
+draw(torus(.614, .222, 260), clay, at=[1.10,.832,-.09], rotate=[79,-18,12],
+     vertex=position + normal*offset, normal=normal + .54*sin(ribs)*side)
+reflection = reflect(-view,normal)
+skybox = mix(rgb8(65, 27, 7), rgb8(255, 214, 122), smoothstep(-.11,.30,reflection.y))
+bounce = max(-reflection.y,0)*[.74,.62,.45]
+draw(sphere(.326, 96), gold, at=[.65,.326,.99], fragment=shaded*.65 + (skybox+bounce)*.42)

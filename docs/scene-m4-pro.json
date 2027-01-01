@@ -1,0 +1,1007 @@
+{
+  "version": "0.3.0",
+  "size": "1280x768",
+  "samples": 21,
+  "results": [
+    {
+      "source": "examples/ball.ff",
+      "backend": "Metal",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 1342.375,
+        "median_us": 126.292,
+        "min_us": 123.333,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/ball-metal-hd.png",
+      "kind": "scene",
+      "load_ms": 0.2405,
+      "prepare_ms": 75.87554200000001,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 302.25,
+              "median_us": 138.125,
+              "min_us": 133.875,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 357.125,
+              "median_us": 126.75,
+              "min_us": 123.208,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.86925,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 1,
+        "folded": 2,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 0,
+        "triangles": 4032,
+        "vertices": 2145
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "max_depth_error": 2.086162567138672e-06,
+        "mean_channel_error": 5.9763590494791664e-05,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/tiles.ff",
+      "backend": "Metal",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 535.25,
+        "median_us": 170.458,
+        "min_us": 166.584,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/tiles-metal-hd.png",
+      "kind": "scene",
+      "load_ms": 0.588875,
+      "prepare_ms": 135.198667,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "generic",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 781.542,
+              "median_us": 186.541,
+              "min_us": 168.167,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0.003921568859368563,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 444.458,
+              "median_us": 270.04200000000003,
+              "min_us": 89.708,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.807792,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 2,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 4,
+        "vertices": 8
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 3,
+        "depth_mismatches": 3,
+        "max_channel_error": 198,
+        "max_depth_error": 0.017017066478729248,
+        "mean_channel_error": 0.0012018839518229167,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/paint.ff",
+      "backend": "Metal",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 85.25,
+        "median_us": 75.708,
+        "min_us": 71.041,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/paint-metal-hd.png",
+      "kind": "scene",
+      "load_ms": 0.661666,
+      "prepare_ms": 110.306541,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 608.25,
+              "median_us": 259.458,
+              "min_us": 214.334,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 745.917,
+              "median_us": 145.334,
+              "min_us": 121.625,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.78025,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 1,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 1,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 9119,
+        "vertices": 4753
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 2,
+        "depth_mismatches": 1,
+        "max_channel_error": 119,
+        "max_depth_error": 0.010998547077178955,
+        "mean_channel_error": 0.00046132405598958335,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/studio.ff",
+      "backend": "Metal",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 166.875,
+        "median_us": 151.875,
+        "min_us": 147.167,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/studio-metal-hd.png",
+      "kind": "scene",
+      "load_ms": 11.101167,
+      "prepare_ms": 409.225541,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 2586.541,
+              "median_us": 193.458,
+              "min_us": 178.125,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 847.417,
+              "median_us": 165.917,
+              "min_us": 151.084,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.8591249999999999,
+      "stats": {
+        "common": 5,
+        "custom_fragments": 3,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 9,
+        "folded": 71,
+        "lights": 3,
+        "shader_pairs": 6,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 1,
+        "triangles": 93682,
+        "vertices": 49112
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 27,
+        "depth_mismatches": 7,
+        "max_channel_error": 212,
+        "max_depth_error": 0.003503143787384033,
+        "mean_channel_error": 0.001860809326171875,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/ball.ff",
+      "backend": "Vulkan",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 70.833,
+        "median_us": 33.75,
+        "min_us": 31.291,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/ball-vulkan-hd.png",
+      "kind": "scene",
+      "load_ms": 0.155625,
+      "prepare_ms": 107.441958,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 1755.708,
+              "median_us": 126.5,
+              "min_us": 122.167,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 315.125,
+              "median_us": 117.25,
+              "min_us": 115.666,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.534959,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 1,
+        "folded": 2,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 0,
+        "triangles": 4032,
+        "vertices": 2145
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "max_depth_error": 2.086162567138672e-06,
+        "mean_channel_error": 5.9763590494791664e-05,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/tiles.ff",
+      "backend": "Vulkan",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 124.792,
+        "median_us": 78.083,
+        "min_us": 62.75,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/tiles-vulkan-hd.png",
+      "kind": "scene",
+      "load_ms": 0.554292,
+      "prepare_ms": 178.530375,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 751.416,
+              "median_us": 190.208,
+              "min_us": 130.417,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0.003921568859368563,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 2109.667,
+              "median_us": 109.792,
+              "min_us": 62.791000000000004,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.39795899999999995,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 2,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 4,
+        "vertices": 8
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 3,
+        "depth_mismatches": 3,
+        "max_channel_error": 198,
+        "max_depth_error": 0.017017066478729248,
+        "mean_channel_error": 0.0012021382649739583,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/paint.ff",
+      "backend": "Vulkan",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 117.125,
+        "median_us": 70.459,
+        "min_us": 66.333,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/paint-vulkan-hd.png",
+      "kind": "scene",
+      "load_ms": 0.687875,
+      "prepare_ms": 151.617209,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 1526.625,
+              "median_us": 131.708,
+              "min_us": 115.167,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 347.833,
+              "median_us": 74.625,
+              "min_us": 63.334,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.36537499999999995,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 1,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 1,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 9119,
+        "vertices": 4753
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 2,
+        "depth_mismatches": 1,
+        "max_channel_error": 119,
+        "max_depth_error": 0.010998547077178955,
+        "mean_channel_error": 0.00046132405598958335,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/studio.ff",
+      "backend": "Vulkan",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 580,
+        "median_us": 181.375,
+        "min_us": 141.542,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/studio-vulkan-hd.png",
+      "kind": "scene",
+      "load_ms": 10.877915999999999,
+      "prepare_ms": 454.0815,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 839.375,
+              "median_us": 204.875,
+              "min_us": 169.416,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 3436.125,
+              "median_us": 175.75,
+              "min_us": 142.958,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 0.494292,
+      "stats": {
+        "common": 5,
+        "custom_fragments": 3,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 9,
+        "folded": 71,
+        "lights": 3,
+        "shader_pairs": 6,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 1,
+        "triangles": 93682,
+        "vertices": 49112
+      },
+      "time": 0,
+      "timer": "gpu_timestamp",
+      "verification": {
+        "color_mismatches": 35,
+        "depth_mismatches": 7,
+        "max_channel_error": 212,
+        "max_depth_error": 0.003503143787384033,
+        "mean_channel_error": 0.002254740397135417,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/ball.ff",
+      "backend": "OpenGL",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 507.91599999999994,
+        "median_us": 156.417,
+        "min_us": 145.875,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/ball-opengl-hd.png",
+      "kind": "scene",
+      "load_ms": 0.171833,
+      "prepare_ms": 122.800584,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "generic",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 1757.542,
+              "median_us": 282.291,
+              "min_us": 246.75,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 754.75,
+              "median_us": 292.33299999999997,
+              "min_us": 248.292,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 1.136708,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 1,
+        "folded": 2,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 0,
+        "triangles": 4032,
+        "vertices": 2145
+      },
+      "time": 0,
+      "timer": "wall_sync",
+      "verification": {
+        "color_mismatches": 0,
+        "depth_mismatches": 0,
+        "max_channel_error": 1,
+        "max_depth_error": 2.0265579223632812e-06,
+        "mean_channel_error": 5.9763590494791664e-05,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/tiles.ff",
+      "backend": "OpenGL",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 294.375,
+        "median_us": 243.792,
+        "min_us": 228.459,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/tiles-opengl-hd.png",
+      "kind": "scene",
+      "load_ms": 0.546583,
+      "prepare_ms": 190.153584,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 2124.875,
+              "median_us": 917.0419999999999,
+              "min_us": 292.125,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0.003921568859368563,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 2503.25,
+              "median_us": 592.4590000000001,
+              "min_us": 222.167,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 1.1483750000000001,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 0,
+        "custom_vertices": 0,
+        "depth": true,
+        "draws": 2,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 4,
+        "vertices": 8
+      },
+      "time": 0,
+      "timer": "wall_sync",
+      "verification": {
+        "color_mismatches": 3,
+        "depth_mismatches": 3,
+        "max_channel_error": 198,
+        "max_depth_error": 0.017017066478729248,
+        "mean_channel_error": 0.0012021382649739583,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/paint.ff",
+      "backend": "OpenGL",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 271.791,
+        "median_us": 222.083,
+        "min_us": 204.75,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/paint-opengl-hd.png",
+      "kind": "scene",
+      "load_ms": 0.661708,
+      "prepare_ms": 165.783125,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 1880.375,
+              "median_us": 756.583,
+              "min_us": 255.167,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 842.75,
+              "median_us": 491.33399999999995,
+              "min_us": 200.917,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 1.087833,
+      "stats": {
+        "common": 0,
+        "custom_fragments": 1,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 1,
+        "folded": 4,
+        "lights": 1,
+        "shader_pairs": 1,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 3,
+        "triangles": 9119,
+        "vertices": 4753
+      },
+      "time": 0,
+      "timer": "wall_sync",
+      "verification": {
+        "color_mismatches": 2,
+        "depth_mismatches": 1,
+        "max_channel_error": 119,
+        "max_depth_error": 0.010998547077178955,
+        "mean_channel_error": 0.00046132405598958335,
+        "pixels": 983040
+      }
+    },
+    {
+      "source": "examples/studio.ff",
+      "backend": "OpenGL",
+      "benchmark": {
+        "batch": 1,
+        "max_us": 987.625,
+        "median_us": 319.083,
+        "min_us": 294.666,
+        "samples": 21
+      },
+      "depth_file": null,
+      "depth_raw": null,
+      "device": "Apple M4 Pro",
+      "file": "out/3d/studio-opengl-hd.png",
+      "kind": "scene",
+      "load_ms": 10.829,
+      "prepare_ms": 476.633042,
+      "report": {
+        "baseline": "generic",
+        "kind": "scene",
+        "rejected": [],
+        "selected": "specialized",
+        "source": "measured_cpu_checked",
+        "trials": [
+          {
+            "max_abs_error": 0,
+            "name": "generic",
+            "timing": {
+              "batch": 1,
+              "max_us": 1093,
+              "median_us": 484.125,
+              "min_us": 316.666,
+              "samples": 21
+            }
+          },
+          {
+            "max_abs_error": 0,
+            "name": "specialized",
+            "timing": {
+              "batch": 1,
+              "max_us": 1166.083,
+              "median_us": 431.29200000000003,
+              "min_us": 302.125,
+              "samples": 21
+            }
+          }
+        ]
+      },
+      "run_readback_ms": 1.296958,
+      "stats": {
+        "common": 5,
+        "custom_fragments": 3,
+        "custom_vertices": 1,
+        "depth": true,
+        "draws": 9,
+        "folded": 71,
+        "lights": 3,
+        "shader_pairs": 6,
+        "size": [
+          1280,
+          768
+        ],
+        "textures": 1,
+        "triangles": 93682,
+        "vertices": 49112
+      },
+      "time": 0,
+      "timer": "wall_sync",
+      "verification": {
+        "color_mismatches": 33,
+        "depth_mismatches": 7,
+        "max_channel_error": 187,
+        "max_depth_error": 0.003503143787384033,
+        "mean_channel_error": 0.002158355712890625,
+        "pixels": 983040
+      }
+    }
+  ],
+  "hero": {
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 223.084,
+      "median_us": 165.666,
+      "min_us": 160.375,
+      "samples": 31
+    },
+    "depth_file": "docs/studio-depth.png",
+    "depth_raw": null,
+    "device": "Apple M4 Pro",
+    "file": "docs/studio.png",
+    "kind": "scene",
+    "load_ms": 21.583583,
+    "prepare_ms": 891.182625,
+    "report": {
+      "baseline": "generic",
+      "kind": "scene",
+      "rejected": [],
+      "selected": "specialized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.0,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 920.125,
+            "median_us": 202.917,
+            "min_us": 194.459,
+            "samples": 31
+          }
+        },
+        {
+          "max_abs_error": 0.0,
+          "name": "specialized",
+          "timing": {
+            "batch": 1,
+            "max_us": 1064.083,
+            "median_us": 166.25,
+            "min_us": 161.75,
+            "samples": 31
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 1.802917,
+    "stats": {
+      "common": 5,
+      "custom_fragments": 3,
+      "custom_vertices": 1,
+      "depth": true,
+      "draws": 9,
+      "folded": 71,
+      "lights": 3,
+      "shader_pairs": 6,
+      "size": [
+        1440,
+        864
+      ],
+      "textures": 1,
+      "triangles": 93682,
+      "vertices": 49112
+    },
+    "time": 0.0,
+    "timer": "gpu_timestamp",
+    "verification": {
+      "color_mismatches": 8,
+      "depth_mismatches": 2,
+      "max_channel_error": 151,
+      "max_depth_error": 0.002993345260620117,
+      "mean_channel_error": 0.0009026170267489712,
+      "pixels": 1244160
+    }
+  }
+}

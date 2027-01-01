@@ -1,0 +1,8 @@
+# Small tangent-space bevel.
+a = fract(u*4)-.5
+b = fract(v*4)-.5
+h = smoothstep(.367,.44,max(abs(a),abs(b))) * (1-smoothstep(.445,.485,max(abs(a),abs(b))))
+nx = where(abs(a) > abs(b), 1.45*a*h, 0)
+ny = where(abs(a) > abs(b), 0, 1.45*b*h)
+nz = sqrt(max(1 - nx*nx - ny*ny,.01))
+rgb(.5+nx*.5,.5+ny*.5,.5+nz*.5)

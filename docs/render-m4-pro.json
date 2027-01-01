@@ -1,0 +1,439 @@
+{
+  "sunset": {
+    "args": [
+      "render",
+      "examples/sunset.ff",
+      "--size",
+      "1920x1080",
+      "-o",
+      "out/sunset.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 1218.541,
+      "median_us": 1180.208,
+      "min_us": 1053.708,
+      "samples": 21
+    },
+    "decode_ms": 0.0005,
+    "device": "Apple M4 Pro",
+    "file": "out/sunset.png",
+    "format": "rgba8unorm",
+    "height": 1080,
+    "inputs": [],
+    "optimizations": {
+      "common": 3,
+      "dead": 58,
+      "folded": 106,
+      "split_reductions": 0
+    },
+    "prepare_ms": 452.667,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "generic",
+      "source": "static",
+      "trials": []
+    },
+    "run_readback_ms": 4.131416,
+    "save_png_ms": 14.938875000000001,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 1920
+  },
+  "lens": {
+    "args": [
+      "render",
+      "examples/lens.ff",
+      "-i",
+      "out/sunset.png",
+      "-o",
+      "out/lens.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 237,
+      "median_us": 207.084,
+      "min_us": 206,
+      "samples": 21
+    },
+    "decode_ms": 13.049833,
+    "device": "Apple M4 Pro",
+    "file": "out/lens.png",
+    "format": "rgba8unorm",
+    "height": 1080,
+    "inputs": [
+      "out/sunset.png"
+    ],
+    "optimizations": {
+      "common": 3,
+      "dead": 19,
+      "folded": 28,
+      "split_reductions": 0
+    },
+    "prepare_ms": 230.67325,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "sized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 657.541,
+            "median_us": 279.25,
+            "min_us": 240.167,
+            "samples": 21
+          }
+        },
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "sized",
+          "timing": {
+            "batch": 1,
+            "max_us": 644.916,
+            "median_us": 274.208,
+            "min_us": 236.083,
+            "samples": 21
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 0.896667,
+    "save_png_ms": 13.183625,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 1920
+  },
+  "poster": {
+    "args": [
+      "render",
+      "examples/poster.ff",
+      "-i",
+      "out/sunset.png",
+      "-o",
+      "out/poster.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 28.917,
+      "median_us": 25.833000000000002,
+      "min_us": 25,
+      "samples": 21
+    },
+    "decode_ms": 11.987292,
+    "device": "Apple M4 Pro",
+    "file": "out/poster.png",
+    "format": "rgba8unorm",
+    "height": 1080,
+    "inputs": [
+      "out/sunset.png"
+    ],
+    "optimizations": {
+      "common": 0,
+      "dead": 12,
+      "folded": 9,
+      "split_reductions": 0
+    },
+    "prepare_ms": 68.723583,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "sized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 126.834,
+            "median_us": 111.875,
+            "min_us": 26.667,
+            "samples": 21
+          }
+        },
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "sized",
+          "timing": {
+            "batch": 1,
+            "max_us": 114.292,
+            "median_us": 107.542,
+            "min_us": 25.792,
+            "samples": 21
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 0.8089580000000001,
+    "save_png_ms": 13.961583,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 1920
+  },
+  "blur": {
+    "args": [
+      "render",
+      "--expr",
+      "blur(image)",
+      "-i",
+      "out/sunset.png",
+      "-o",
+      "out/blur.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 83.625,
+      "median_us": 83.333,
+      "min_us": 81.958,
+      "samples": 21
+    },
+    "decode_ms": 11.977125,
+    "device": "Apple M4 Pro",
+    "file": "out/blur.png",
+    "format": "rgba8unorm",
+    "height": 1080,
+    "inputs": [
+      "out/sunset.png"
+    ],
+    "optimizations": {
+      "common": 24,
+      "dead": 5,
+      "folded": 12,
+      "split_reductions": 0
+    },
+    "prepare_ms": 101.69262499999999,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "sized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 438.208,
+            "median_us": 126.333,
+            "min_us": 113.875,
+            "samples": 21
+          }
+        },
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "sized",
+          "timing": {
+            "batch": 1,
+            "max_us": 378.66700000000003,
+            "median_us": 109.292,
+            "min_us": 98.208,
+            "samples": 21
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 0.7995829999999999,
+    "save_png_ms": 14.622375,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 1920
+  },
+  "ink": {
+    "args": [
+      "render",
+      "examples/ink.ff",
+      "-i",
+      "out/sunset.png",
+      "-o",
+      "out/ink.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 80.417,
+      "median_us": 79.833,
+      "min_us": 78.791,
+      "samples": 21
+    },
+    "decode_ms": 12.0825,
+    "device": "Apple M4 Pro",
+    "file": "out/ink.png",
+    "format": "rgba8unorm",
+    "height": 1080,
+    "inputs": [
+      "out/sunset.png"
+    ],
+    "optimizations": {
+      "common": 27,
+      "dead": 12,
+      "folded": 21,
+      "split_reductions": 0
+    },
+    "prepare_ms": 341.22275,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "sized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 425.25,
+            "median_us": 419.958,
+            "min_us": 92.5,
+            "samples": 21
+          }
+        },
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "sized",
+          "timing": {
+            "batch": 1,
+            "max_us": 367.16700000000003,
+            "median_us": 357,
+            "min_us": 78.167,
+            "samples": 21
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 0.8514170000000001,
+    "save_png_ms": 6.143333,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 1920
+  },
+  "layers": {
+    "args": [
+      "render",
+      "examples/layers.ff",
+      "-i",
+      "out/sunset.png",
+      "-i",
+      "out/poster.png",
+      "--size",
+      "960x540",
+      "-o",
+      "out/layers.png",
+      "--device",
+      "metal",
+      "--verify",
+      "--bench",
+      "21",
+      "--no-cache",
+      "--json"
+    ],
+    "backend": "Metal",
+    "benchmark": {
+      "batch": 1,
+      "max_us": 32.5,
+      "median_us": 30.959,
+      "min_us": 29.333000000000002,
+      "samples": 21
+    },
+    "decode_ms": 24.214541,
+    "device": "Apple M4 Pro",
+    "file": "out/layers.png",
+    "format": "rgba8unorm",
+    "height": 540,
+    "inputs": [
+      "out/sunset.png",
+      "out/poster.png"
+    ],
+    "optimizations": {
+      "common": 8,
+      "dead": 3,
+      "folded": 3,
+      "split_reductions": 0
+    },
+    "prepare_ms": 46.599624999999996,
+    "report": {
+      "baseline": "generic",
+      "kind": "render",
+      "rejected": [],
+      "selected": "sized",
+      "source": "measured_cpu_checked",
+      "trials": [
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "generic",
+          "timing": {
+            "batch": 1,
+            "max_us": 134.292,
+            "median_us": 35.042,
+            "min_us": 32.5,
+            "samples": 21
+          }
+        },
+        {
+          "max_abs_error": 0.003921568859368563,
+          "name": "sized",
+          "timing": {
+            "batch": 1,
+            "max_us": 116.417,
+            "median_us": 31.917,
+            "min_us": 30.125,
+            "samples": 21
+          }
+        }
+      ]
+    },
+    "run_readback_ms": 0.362917,
+    "save_png_ms": 2.828667,
+    "timer": "gpu_timestamp",
+    "verified_max_channel_error": 1,
+    "width": 960
+  }
+}
