@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用同一门语言写张量算子、图片处理和 3D 场景。直接运行，或为五个 GPU 后端生成原生代码。">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; connect-src 'self'; img-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>FFGPU · 一门用于计算与渲染的 GPU 编程语言</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://jamyw7g.github.io/ffgpu/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://jamyw7g.github.io/ffgpu/">
+  <link rel="alternate" hreflang="en" href="https://jamyw7g.github.io/ffgpu/en.html">
+  <meta property="og:title" content="FFGPU · 一门用于计算与渲染的 GPU 编程语言">
+  <meta property="og:description" content="用同一门语言写张量算子、图片处理和 3D 场景。直接运行，或为五个 GPU 后端生成原生代码。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jamyw7g.github.io/ffgpu/assets/docs/studio.png">
+  <meta property="og:url" content="https://jamyw7g.github.io/ffgpu/">
+  <script type="module" src="home.mjs"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 4.5v14c2-.5 6-1.5 10 1.5 4-3 8-2 10-1.5v-14C20 4 16 3 12 6Zm0 0v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.7 20 12 6 20.3Z" fill="currentColor"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到正文</a>
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="FFGPU 主页"><img alt="" src="mark.svg" width="37" height="37">FFGPU</a>
+  <span class="version">v0.3.2</span>
+  <nav>
+    <a href="#playground">在线试写</a>
+    <a href="docs.html#zh/home">文档</a>
+    <a href="#compatibility">后端兼容性</a>
+  </nav>
+  <a class="locale" href="en.html" lang="en" hreflang="en"><svg><use href="#globe"/></svg>English</a>
+  <a class="github" href="https://github.com/Jamyw7g/ffgpu">GitHub <svg><use href="#external"/></svg></a>
+</header>
+<main id="main">
+  <div class="wrap hero">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>跨平台 GPU 编程语言</div>
+      <h1>一门语言，<br><span>五个 GPU 后端。</span></h1>
+      <p>用 .ff 写算子、处理图片、渲染 3D 场景。直接跨平台运行，或生成原生代码接入自己的引擎。</p>
+      <div class="actions">
+        <a class="button primary" href="#playground"><svg><use href="#play"/></svg>在线试写</a>
+        <a class="button" href="docs.html#zh/language"><svg><use href="#book"/></svg>阅读文档</a>
+      </div>
+    </div>
+    <figure>
+      <img id="studio" width="1440" height="864" src="assets/docs/studio.png" alt="用 FFGPU 渲染的釉面陶瓷花瓶、陶土环和黄铜球" fetchpriority="high">
+      <figcaption>
+        <a href="https://github.com/Jamyw7g/ffgpu/blob/main/examples/studio.ff" title="查看源码"><svg><use href="#code"/></svg>studio.ff <svg><use href="#external"/></svg></a>
+        <div class="switcher passes" role="group" aria-label="渲染通道">
+          <button data-pass="studio" data-alt="用 FFGPU 渲染的釉面陶瓷花瓶、陶土环和黄铜球" aria-pressed="true">彩色</button>
+          <button data-pass="studio-depth" data-alt="同一场景的深度图，颜色越亮代表距离越近" aria-pressed="false">深度</button>
+          <button data-pass="studio-ink" data-alt="同一场景经过边缘检测和双色滤镜处理后的轮廓图" aria-pressed="false">轮廓</button>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+  <nav class="wrap targets" aria-label="各后端接入指南">
+    <a href="docs.html#zh/backends/metal">Metal <span>MSL</span></a>
+    <a href="docs.html#zh/backends/vulkan">Vulkan <span>SPIR-V</span></a>
+    <a href="docs.html#zh/backends/opengl">OpenGL <span>GLSL</span></a>
+    <a href="docs.html#zh/backends/direct3d-12">D3D12 <span>HLSL</span></a>
+    <a href="docs.html#zh/backends/webgpu">WebGPU <span>WGSL</span></a>
+  </nav>
+  <section class="wrap block" id="playground">
+    <div class="section-head">
+      <div><h2>试写一段程序</h2><p>修改示例，用 WebGPU 运行，或编译到指定后端。代码只在你的浏览器中处理。</p></div>
+      <div class="switcher examples" role="group" aria-label="示例程序">
+        <button data-example="affine" aria-pressed="true">算子</button>
+        <button data-example="sky" aria-pressed="false">2D 图片</button>
+        <button data-example="rim" aria-pressed="false">3D 场景</button>
+      </div>
+    </div>
+    <div class="bench">
+      <div class="left">
+        <div class="toolrow">
+          <svg><use href="#code"/></svg><span id="name">affine.ff</span>
+          <button class="icon push" id="reset-source" title="重置示例" aria-label="重置示例"><svg><use href="#reset"/></svg></button>
+          <button class="icon" id="copy-source" title="复制代码" aria-label="复制代码"><svg><use href="#copy"/></svg></button>
+        </div>
+        <div class="pad">
+          <pre id="numbers" aria-hidden="true">1
+2</pre>
+          <div class="editor">
+            <pre aria-hidden="true" id="highlight"></pre>
+            <textarea id="source" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off" aria-label="源码">x = input(5)
+relu(x * 2 + 1)</textarea>
+          </div>
+        </div>
+        <div class="input-hint"><span>输入</span><code>x = [-3, -1, 0, 2, 5]</code></div>
+        <div class="tools">
+          <button class="run" id="run"><svg><use href="#play"/></svg>运行<small>WebGPU</small></button>
+          <div class="compile">
+            <select id="target" aria-label="编译目标">
+              <option value="metal">Metal</option><option value="vulkan">Vulkan</option><option value="opengl">OpenGL</option>
+              <option value="d3d">D3D12</option><option value="webgpu">WebGPU</option>
+            </select>
+            <button id="compile">编译<svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="toolrow">
+          <span id="label">示例输出</span>
+          <select hidden id="file" aria-label="生成的文件"></select>
+          <button hidden class="icon push" id="copy-code" title="复制代码" aria-label="复制代码"><svg><use href="#copy"/></svg></button>
+          <button hidden class="download" id="download"><svg><use href="#icon-download"/></svg>下载 ZIP</button>
+        </div>
+        <div class="preview">
+          <div class="values" id="values"><code>[0, 0, 1, 5, 11]</code></div>
+          <img hidden id="sample" width="640" height="360" alt="当前示例的参考输出">
+          <canvas hidden id="frame" width="640" height="360" role="img" aria-label="WebGPU 实际渲染结果"></canvas>
+          <pre hidden id="output" tabindex="0" aria-label="生成的文件"></pre>
+          <p hidden id="error" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <div class="state"><span role="status" id="status">可以直接运行，也可以先修改示例。</span><span>首次操作会加载约 5 MB 的编译器。编译无需 GPU，在线运行需要 WebGPU。</span></div>
+  </section>
+  <section class="wrap block paths" id="workflows">
+    <h2>一份源码，两种用法</h2><p>在仓库根目录用 Cargo 构建，然后用同一个 affine.ff 文件试试下面两条命令。</p>
+    <div class="shell"><code>cargo build --release --locked</code><button class="icon copy-command" title="复制代码" aria-label="复制代码"><svg><use href="#copy"/></svg></button></div>
+    <div class="columns">
+      <article>
+        <h3><svg><use href="#play"/></svg>跨平台直接调用</h3>
+        <p>运行时负责选择设备、绑定数据，返回数值、图片像素或颜色和深度。重复执行时可以复用已准备好的任务。</p>
+        <div class="shell"><code>target/release/ffgpu run examples/affine.ff --data @examples/affine.json</code><button class="icon copy-command" title="复制代码" aria-label="复制代码"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#zh/integration">运行时接口 <svg><use href="#arrow"/></svg></a>
+      </article>
+      <article>
+        <h3><svg><use href="#code"/></svg>编译为原生代码</h3>
+        <p>沿用自己的设备和队列。导出着色器、资源绑定、C++17 头文件或 WebGPU 模块。编译机无需 GPU。</p>
+        <div class="shell"><code>target/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine</code><button class="icon copy-command" title="复制代码" aria-label="复制代码"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#zh/native-code">原生代码接入 <svg><use href="#arrow"/></svg></a>
+      </article>
+    </div>
+  </section>
+  <section class="wrap block" id="compatibility">
+    <h2>后端兼容性</h2><p>29 个示例都能编译到五个目标。以下运行验证来自 Apple M4 Pro。</p>
+    <table>
+      <thead><tr><th>后端</th><th>输出</th><th>验证情况</th></tr></thead>
+      <tbody>
+        <tr><th>Metal</th><td>MSL</td><td>已在 macOS 上运行算子、2D 和 3D 示例。</td></tr>
+        <tr><th>Vulkan</th><td>SPIR-V</td><td>已通过 MoltenVK 运行算子、2D 和 3D 示例。</td></tr>
+        <tr><th>OpenGL</th><td>GLSL</td><td>已在 OpenGL 4.1 上运行 2D 和 3D 示例。计算着色器已按 4.3 离线验证。</td></tr>
+        <tr><th>D3D12</th><td>HLSL</td><td>已通过 DXC 编译和 Windows 交叉链接，尚未在 Windows 显卡或 WARP 上运行。</td></tr>
+        <tr><th>WebGPU</th><td>WGSL</td><td>已在 Chrome 和使用 Dawn 的 Node.js 中运行算子、2D 和 3D 示例。</td></tr>
+      </tbody>
+    </table>
+    <a class="link" href="docs.html#zh/compatibility">查看完整兼容性报告 <svg><use href="#arrow"/></svg></a>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#top"><img alt="" src="mark.svg" width="30" height="30">FFGPU</a>
+  <a href="docs.html#zh/language">语言手册</a>
+  <a href="https://github.com/Jamyw7g/ffgpu">项目源码</a>
+  <a href="notices.zip" download>第三方许可</a>
+</footer>
+<div role="status" hidden id="notice"></div>
+<script id="data" type="application/json">{"ui":{"reference":"示例输出","ready":"可以直接运行，也可以先修改示例。","modified":"代码已修改，请重新运行或编译。","busy":"正在浏览器中编译…","running":"正在使用 WebGPU 运行…","done":"编译完成","filesCount":"个文件","result":"输出","gpuDone":"WebGPU 运行完成","noGpu":"当前浏览器无法运行 WebGPU，仍可编译到全部五个后端。","timeout":"编译耗时过长，请简化程序后重试。","tooLarge":"该示例超出在线编辑器的内存限制。更大的程序请使用本地命令行运行。","inputError":"算子示例接受一个包含 5 个元素的输入 x，也可以运行无输入的程序。","error":"编译或运行失败","busyFailed":"无法启动编译器，请刷新页面后重试。","copied":"已复制","copyFail":"请选中文本手动复制。"},"examples":{"affine":"x = input(5)\nrelu(x * 2 + 1)","sky":"sky = mix(rgb8(26,42,92), rgb8(255,157,119), v)\nsun = opacity(rgb8(255,238,161), circle(.62,.41,.13))\nover(sun, sky)","rim":"camera([1,1,4], fov=36)\nbackground(rgb8(18,23,34))\nsun([1,2,3], power=3)\nsurface = material(rgb8(32,137,201), metal=.35, rough=.28)\nvertex = position + normal * (.04 * sin(8*y + time))\nrim = pow(1-saturate(dot(normal,view)),3)\nfragment = shaded + rim * [.1,.3,.5]\ndraw(sphere(1,96), surface)"},"inputs":[-3,-1,0,2,5]}</script>
+</body>
+</html>

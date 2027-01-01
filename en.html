@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write tensor operations, image filters and 3D scenes in one language. Run them directly or generate native code for five GPU backends.">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; connect-src 'self'; img-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>FFGPU · One GPU language for compute and rendering</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://jamyw7g.github.io/ffgpu/en.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://jamyw7g.github.io/ffgpu/">
+  <link rel="alternate" hreflang="en" href="https://jamyw7g.github.io/ffgpu/en.html">
+  <meta property="og:title" content="FFGPU · One GPU language for compute and rendering">
+  <meta property="og:description" content="Write tensor operations, image filters and 3D scenes in one language. Run them directly or generate native code for five GPU backends.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jamyw7g.github.io/ffgpu/assets/docs/studio.png">
+  <meta property="og:url" content="https://jamyw7g.github.io/ffgpu/en.html">
+  <script type="module" src="home.mjs"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 4.5v14c2-.5 6-1.5 10 1.5 4-3 8-2 10-1.5v-14C20 4 16 3 12 6Zm0 0v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.7 20 12 6 20.3Z" fill="currentColor"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="FFGPU home"><img alt="" src="mark.svg" width="37" height="37">FFGPU</a>
+  <span class="version">v0.3.2</span>
+  <nav>
+    <a href="#playground">Playground</a>
+    <a href="docs.html#en/home">Docs</a>
+    <a href="#compatibility">Compatibility</a>
+  </nav>
+  <a class="locale" href="./" lang="zh-Hans" hreflang="zh-Hans"><svg><use href="#globe"/></svg>中文</a>
+  <a class="github" href="https://github.com/Jamyw7g/ffgpu">GitHub <svg><use href="#external"/></svg></a>
+</header>
+<main id="main">
+  <div class="wrap hero">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>Portable GPU language</div>
+      <h1>One language.<br><span>Five backends.</span></h1>
+      <p>Write tensor operations, image filters and 3D scenes with the same .ff syntax. Run your program directly or compile it for your own engine.</p>
+      <div class="actions">
+        <a class="button primary" href="#playground"><svg><use href="#play"/></svg>Try in browser</a>
+        <a class="button" href="docs.html#en/language"><svg><use href="#book"/></svg>Read the docs</a>
+      </div>
+    </div>
+    <figure>
+      <img id="studio" width="1440" height="864" src="assets/docs/studio.png" alt="A glazed ceramic vase, ribbed terracotta ring and brass sphere rendered by FFGPU" fetchpriority="high">
+      <figcaption>
+        <a href="https://github.com/Jamyw7g/ffgpu/blob/main/examples/studio.ff" title="View source"><svg><use href="#code"/></svg>studio.ff <svg><use href="#external"/></svg></a>
+        <div class="switcher passes" role="group" aria-label="Render passes">
+          <button data-pass="studio" data-alt="A glazed ceramic vase, ribbed terracotta ring and brass sphere rendered by FFGPU" aria-pressed="true">Color</button>
+          <button data-pass="studio-depth" data-alt="Depth from the same scene, with nearer surfaces in lighter tones" aria-pressed="false">Depth</button>
+          <button data-pass="studio-ink" data-alt="The still life after edge detection and a two-color ink filter" aria-pressed="false">Outline</button>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+  <nav class="wrap targets" aria-label="Backend integration guides">
+    <a href="docs.html#en/backends/metal">Metal <span>MSL</span></a>
+    <a href="docs.html#en/backends/vulkan">Vulkan <span>SPIR-V</span></a>
+    <a href="docs.html#en/backends/opengl">OpenGL <span>GLSL</span></a>
+    <a href="docs.html#en/backends/direct3d-12">D3D12 <span>HLSL</span></a>
+    <a href="docs.html#en/backends/webgpu">WebGPU <span>WGSL</span></a>
+  </nav>
+  <section class="wrap block" id="playground">
+    <div class="section-head">
+      <div><h2>Try a program</h2><p>Edit the code, run it with WebGPU or compile it for a backend. Your code stays in this browser.</p></div>
+      <div class="switcher examples" role="group" aria-label="Example programs">
+        <button data-example="affine" aria-pressed="true">Compute</button>
+        <button data-example="sky" aria-pressed="false">2D image</button>
+        <button data-example="rim" aria-pressed="false">3D scene</button>
+      </div>
+    </div>
+    <div class="bench">
+      <div class="left">
+        <div class="toolrow">
+          <svg><use href="#code"/></svg><span id="name">affine.ff</span>
+          <button class="icon push" id="reset-source" title="Reset example" aria-label="Reset example"><svg><use href="#reset"/></svg></button>
+          <button class="icon" id="copy-source" title="Copy code" aria-label="Copy code"><svg><use href="#copy"/></svg></button>
+        </div>
+        <div class="pad">
+          <pre id="numbers" aria-hidden="true">1
+2</pre>
+          <div class="editor">
+            <pre aria-hidden="true" id="highlight"></pre>
+            <textarea id="source" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off" aria-label="Source code">x = input(5)
+relu(x * 2 + 1)</textarea>
+          </div>
+        </div>
+        <div class="input-hint"><span>Input</span><code>x = [-3, -1, 0, 2, 5]</code></div>
+        <div class="tools">
+          <button class="run" id="run"><svg><use href="#play"/></svg>Run<small>WebGPU</small></button>
+          <div class="compile">
+            <select id="target" aria-label="Compilation target">
+              <option value="metal">Metal</option><option value="vulkan">Vulkan</option><option value="opengl">OpenGL</option>
+              <option value="d3d">D3D12</option><option value="webgpu">WebGPU</option>
+            </select>
+            <button id="compile">Compile<svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="toolrow">
+          <span id="label">Example output</span>
+          <select hidden id="file" aria-label="Generated file"></select>
+          <button hidden class="icon push" id="copy-code" title="Copy code" aria-label="Copy code"><svg><use href="#copy"/></svg></button>
+          <button hidden class="download" id="download"><svg><use href="#icon-download"/></svg>Download ZIP</button>
+        </div>
+        <div class="preview">
+          <div class="values" id="values"><code>[0, 0, 1, 5, 11]</code></div>
+          <img hidden id="sample" width="640" height="360" alt="Sample output from the selected program">
+          <canvas hidden id="frame" width="640" height="360" role="img" aria-label="Output rendered by WebGPU"></canvas>
+          <pre hidden id="output" tabindex="0" aria-label="Generated files"></pre>
+          <p hidden id="error" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <div class="state"><span role="status" id="status">Edit the example or use it as written.</span><span>The first action loads the compiler (about 5 MB). Compiling needs no GPU. Run uses WebGPU.</span></div>
+  </section>
+  <section class="wrap block paths" id="workflows">
+    <h2>One source, two ways to use it</h2><p>From the repository root, build with Cargo, then use the same affine.ff file for both commands.</p>
+    <div class="shell"><code>cargo build --release --locked</code><button class="icon copy-command" title="Copy code" aria-label="Copy code"><svg><use href="#copy"/></svg></button></div>
+    <div class="columns">
+      <article>
+        <h3><svg><use href="#play"/></svg>Run directly</h3>
+        <p>The runtime selects a device, binds your data and returns numbers, image pixels or color and depth. Prepare once for repeated calls.</p>
+        <div class="shell"><code>target/release/ffgpu run examples/affine.ff --data @examples/affine.json</code><button class="icon copy-command" title="Copy code" aria-label="Copy code"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#en/integration">Runtime API <svg><use href="#arrow"/></svg></a>
+      </article>
+      <article>
+        <h3><svg><use href="#code"/></svg>Generate native code</h3>
+        <p>Bring your own device and queue. Export shaders, bindings and C++17 headers or a WebGPU module. Compilation can run on a machine without a GPU.</p>
+        <div class="shell"><code>target/release/ffgpu compile examples/affine.ff -t all --cpp affine -o out/gen/affine</code><button class="icon copy-command" title="Copy code" aria-label="Copy code"><svg><use href="#copy"/></svg></button></div>
+        <a class="link" href="docs.html#en/native-code">Native integration <svg><use href="#arrow"/></svg></a>
+      </article>
+    </div>
+  </section>
+  <section class="wrap block" id="compatibility">
+    <h2>Backend compatibility</h2><p>All 29 example programs compile for five targets. Runtime results below come from an Apple M4 Pro.</p>
+    <table>
+      <thead><tr><th>Backend</th><th>Output</th><th>Verification</th></tr></thead>
+      <tbody>
+        <tr><th>Metal</th><td>MSL</td><td>Compute, 2D and 3D tested on macOS.</td></tr>
+        <tr><th>Vulkan</th><td>SPIR-V</td><td>Compute, 2D and 3D tested with MoltenVK.</td></tr>
+        <tr><th>OpenGL</th><td>GLSL</td><td>2D and 3D tested on OpenGL 4.1. Compute shaders validated offline for 4.3.</td></tr>
+        <tr><th>D3D12</th><td>HLSL</td><td>Shaders compiled with DXC and Windows hosts cross-linked. Hardware and WARP tests are pending.</td></tr>
+        <tr><th>WebGPU</th><td>WGSL</td><td>Compute, 2D and 3D tested in Chrome and Node.js with Dawn.</td></tr>
+      </tbody>
+    </table>
+    <a class="link" href="docs.html#en/compatibility">Full compatibility report <svg><use href="#arrow"/></svg></a>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#top"><img alt="" src="mark.svg" width="30" height="30">FFGPU</a>
+  <a href="docs.html#en/language">Language reference</a>
+  <a href="https://github.com/Jamyw7g/ffgpu">Source code</a>
+  <a href="notices.zip" download>Third-party notices</a>
+</footer>
+<div role="status" hidden id="notice"></div>
+<script id="data" type="application/json">{"ui":{"reference":"Example output","ready":"Edit the example or use it as written.","modified":"Code changed. Run or compile to update the output.","busy":"Compiling in your browser…","running":"Running on WebGPU…","done":"Compiled","filesCount":"files","result":"Output","gpuDone":"Ran on WebGPU","noGpu":"This browser cannot run WebGPU. You can still compile for any of the five backends.","timeout":"The compiler took too long. Simplify the program and try again.","tooLarge":"This example exceeds the playground’s memory limit. Use the local CLI for larger workloads.","inputError":"The compute example accepts one input named x with five elements, or a program with no inputs.","error":"Compilation or execution failed","busyFailed":"The compiler could not start. Reload the page and try again.","copied":"Copied","copyFail":"Select the text to copy it manually."},"examples":{"affine":"x = input(5)\nrelu(x * 2 + 1)","sky":"sky = mix(rgb8(26,42,92), rgb8(255,157,119), v)\nsun = opacity(rgb8(255,238,161), circle(.62,.41,.13))\nover(sun, sky)","rim":"camera([1,1,4], fov=36)\nbackground(rgb8(18,23,34))\nsun([1,2,3], power=3)\nsurface = material(rgb8(32,137,201), metal=.35, rough=.28)\nvertex = position + normal * (.04 * sin(8*y + time))\nrim = pow(1-saturate(dot(normal,view)),3)\nfragment = shaded + rim * [.1,.3,.5]\ndraw(sphere(1,96), surface)"},"inputs":[-3,-1,0,2,5]}</script>
+</body>
+</html>
